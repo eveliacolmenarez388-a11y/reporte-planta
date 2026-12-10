@@ -3,49 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#2b060e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <title>Reporte Mascota</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
-    :root{--bg:#0f172a;--card:#1e293b;--card2:#334155;--txt:#f8fafc;--mut:#94a3b8;--pri:#0284c7;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--wa:#15803d}
+    :root{--bg:#1d0409;--card:#380914;--card2:#521020;--txt:#fffbfa;--mut:#e5b8c2;--pri:#9f1239;--gold:#fbbf24;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--wa:#15803d}
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:var(--bg);color:var(--txt);padding-bottom:100px}
-    header{position:sticky;top:0;z-index:20;background:#020617;padding:14px 16px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center}
-    header h1{margin:0;font-size:1.05rem}
-    .badge{font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px}
-    .on{background:rgba(22,163,74,.2);color:#4ade80;border:1px solid var(--ok)}
-    .off{background:rgba(220,38,38,.2);color:#f87171;border:1px solid var(--err)}
+    body{margin:0;background:radial-gradient(circle at top,#2d0710 0%,var(--bg) 65%);color:var(--txt);padding-bottom:104px}
+    header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#2b060e,#170206);padding:14px 16px;border-bottom:1px solid #6e172b;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+    header h1{margin:0;font-size:1.08rem;letter-spacing:.3px;color:#fff}
+    .badge{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px}
+    .on{background:rgba(22,163,74,.22);color:#4ade80;border:1px solid var(--ok)}
+    .off{background:rgba(220,38,38,.22);color:#f87171;border:1px solid var(--err)}
     .wrap{max-width:720px;margin:0 auto;padding:14px}
     .sync{background:#78350f;border:1px solid #f59e0b;color:#fef3c7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;font-size:.85rem}
     .sync button{background:#f59e0b;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700}
-    .card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:14px;border:1px solid #334155}
-    .title{font-size:.95rem;font-weight:700;margin:0;color:#38bdf8}
-    .l-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .card{background:linear-gradient(180deg,#3d0a16 0%,#2e0710 100%);border-radius:14px;padding:15px;margin-bottom:14px;border:1px solid #6e172b;box-shadow:0 8px 20px rgba(0,0,0,.38)}
+    .title{font-size:.98rem;font-weight:700;margin:0;color:var(--gold);letter-spacing:.2px}
+    .l-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(251,191,36,.18)}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .full{grid-column:1/-1;margin-top:8px}
-    label{display:block;font-size:.78rem;color:var(--mut);margin-bottom:4px}
-    input,select,textarea{width:100%;background:#0f172a;border:1px solid #475569;color:var(--txt);padding:10px;border-radius:8px;font-size:.9rem}
-    input:focus,select:focus,textarea:focus{outline:2px solid #38bdf8;border-color:transparent}
-    .pill{font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px}
-    .st-0{background:rgba(220,38,38,.2);color:#fca5a5;border:1px solid var(--err)}
-    .st-1{background:rgba(217,119,6,.2);color:#fcd34d;border:1px solid var(--warn)}
-    .st-2{background:rgba(22,163,74,.2);color:#86efac;border:1px solid var(--ok)}
+    .full{grid-column:1/-1;margin-top:10px}
+    label{display:block;font-size:.78rem;color:var(--mut);margin-bottom:4px;font-weight:600}
+    input,select,textarea{width:100%;background:#180308;border:1px solid #7a1c31;color:var(--txt);padding:10px;border-radius:9px;font-size:.9rem;transition:border-color .2s}
+    input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+    .pill{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px}
+    .st-0{background:rgba(220,38,38,.22);color:#fca5a5;border:1px solid var(--err)}
+    .st-1{background:rgba(245,158,11,.22);color:#fde047;border:1px solid var(--warn)}
+    .st-2{background:rgba(22,163,74,.22);color:#86efac;border:1px solid var(--ok)}
     .btns{display:flex;gap:8px;margin:12px 0 10px}
-    .btn-c{flex:1;background:var(--pri);color:#fff;padding:11px 8px;border-radius:8px;font-weight:700;font-size:.85rem;text-align:center;cursor:pointer;margin:0;user-select:none}
-    .btn-e{background:var(--card2)}
+    .btn-c{flex:1;background:linear-gradient(135deg,#be123c,#881337);color:#fff;padding:11px 8px;border-radius:9px;font-weight:700;font-size:.85rem;text-align:center;cursor:pointer;margin:0;user-select:none;border:1px solid rgba(251,191,36,.35);box-shadow:0 3px 10px rgba(0,0,0,.3)}
+    .btn-e{background:var(--card2);border:1px solid #7a1c31}
     .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-    .th{position:relative;border-radius:8px;overflow:hidden;border:1px solid #475569;aspect-ratio:4/3}
+    .th{position:relative;border-radius:8px;overflow:hidden;border:1px solid #881337;aspect-ratio:4/3}
     .th img{width:100%;height:100%;object-fit:cover;display:block}
-    .th span{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.75);font-size:.65rem;padding:2px;text-align:center}
-    .del{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.9);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-weight:700;cursor:pointer}
-    .foot{position:fixed;bottom:0;left:0;right:0;background:#020617;border-top:1px solid #1e293b;padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:30}
-    .foot button{flex:1;max-width:340px;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:.9rem;color:#fff;cursor:pointer}
-    .b-pdf{background:var(--pri)}
-    .b-wa{background:var(--wa)}
-    #load{position:fixed;inset:0;background:rgba(2,6,23,.85);display:none;justify-content:center;align-items:center;z-index:50}
+    .th span{position:absolute;bottom:0;left:0;right:0;background:rgba(24,3,8,.82);font-size:.65rem;padding:2px;text-align:center;color:#fde68a}
+    .del{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.92);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-weight:700;cursor:pointer}
+    .foot{position:fixed;bottom:0;left:0;right:0;background:#170206;border-top:1px solid #6e172b;padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:30}
+    .foot button{flex:1;max-width:340px;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:.9rem;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+    .b-pdf{background:linear-gradient(135deg,#be123c,#881337);border:1px solid rgba(251,191,36,.4)}
+    .b-wa{background:linear-gradient(135deg,#16a34a,#15803d)}
+    #load{position:fixed;inset:0;background:rgba(23,2,6,.88);display:none;justify-content:center;align-items:center;z-index:50}
   </style>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <button class="b-wa" onclick="genWA()">📲 Imágenes WhatsApp</button>
   <button class="b-pdf" onclick="genPDF()">📄 PDF + Nube</button>
 </div>
-<div id="load"><p id="loadTxt" style="font-weight:700;">Procesando reporte...</p></div>
+<div id="load"><p id="loadTxt" style="font-weight:700;color:#fbbf24;">Procesando reporte...</p></div>
 <script>
 const M13=[
   'M028 - SUPER CAN CACHORRO 18KGX1UN','M029 - CHAMPS PERRO CARNE TACO 20KGX1UN',
@@ -157,10 +157,10 @@ function render(){
     card.innerHTML=`
       <div class="l-top"><p class="title">${m.nombre}</p><span class="pill ${cls}">${lbl}</span></div>
       <div class="grid">
-        <div><label>OF - ${m.nombre} *</label><input type="text" placeholder="Ej. OF-045" value="${state.ofs[m.id]||''}" oninput="setOF('${m.id}',this.value)"/></div>
-        <div><label>Silo - ${m.nombre} *</label><input type="text" placeholder="Ej. Silo 3" value="${state.silos[m.id]||''}" oninput="setSilo('${m.id}',this.value)"/></div>
+        <div><label>Orden de Fabricación *</label><input type="text" placeholder="Ej. OF-045" value="${state.ofs[m.id]||''}" oninput="setOF('${m.id}',this.value)"/></div>
+        <div><label>Silo *</label><input type="text" placeholder="Ej. Silo 3" value="${state.silos[m.id]||''}" oninput="setSilo('${m.id}',this.value)"/></div>
       </div>
-      <div class="full"><label>Material - ${m.nombre} *</label><select onchange="setMat('${m.id}',this.value)">${opts}</select></div>
+      <div class="full"><label>Material *</label><select onchange="setMat('${m.id}',this.value)">${opts}</select></div>
       <div class="btns">
         <label for="camIn" class="btn-c" onclick="return prepCam(event,'${m.id}',false)">📷 Foto Obligatoria (${Math.min(n,3)}/3)</label>
         <label for="camIn" class="btn-c btn-e" onclick="return prepCam(event,'${m.id}',true)">➕ Foto Extra</label>
@@ -178,7 +178,7 @@ function setObs(id,v){state.obs[id]=v;saveDraft()}
 function prepCam(e,mId,extra){
   if(!state.analista.trim()||!(state.ofs[mId]||'').trim()||!(state.silos[mId]||'').trim()||!(state.mats[mId]||'').trim()){
     e.preventDefault();
-    alert('Ingresa primero Analista, OF, Silo y Material de esta máquina para sellar la foto.');
+    alert('Ingresa primero Analista, Orden de Fabricación, Silo y Material para sellar la foto.');
     return false;
   }
   cap={mId,extra};document.getElementById('camIn').value='';return true;
@@ -197,12 +197,12 @@ document.getElementById('camIn').addEventListener('change',e=>{
       const cx=cv.getContext('2d');cx.drawImage(img,0,0,w,h);
       const now=new Date(),fh=`${now.toLocaleDateString('es-VE')} ${now.toLocaleTimeString('es-VE')}`;
       const bh=Math.max(88,Math.round(h*.15)),fs=Math.max(14,Math.round(w*.019));
-      cx.fillStyle='rgba(0,0,0,.82)';cx.fillRect(0,h-bh,w,bh);
+      cx.fillStyle='rgba(36,5,12,.86)';cx.fillRect(0,h-bh,w,bh);
       cx.fillStyle='#fff';cx.font=`bold ${fs}px sans-serif`;
       cx.fillText(`${m.nombre} | ${tag} | OF: ${state.ofs[mId]} | Silo: ${state.silos[mId]}`,16,h-bh+fs+5);
-      cx.fillStyle='#fde047';cx.font=`bold ${Math.round(fs*.9)}px sans-serif`;
+      cx.fillStyle='#fbbf24';cx.font=`bold ${Math.round(fs*.9)}px sans-serif`;
       cx.fillText(`Mat: ${state.mats[mId]}`,16,h-bh+fs*2+11);
-      cx.fillStyle='#38bdf8';cx.font=`${Math.round(fs*.88)}px sans-serif`;
+      cx.fillStyle='#fda4af';cx.font=`${Math.round(fs*.88)}px sans-serif`;
       cx.fillText(`Fecha: ${fh} | Vence: ${state.fechaVenc} | Analista: ${state.analista}`,16,h-10);
       if(!state.fotos[mId])state.fotos[mId]=[];
       state.fotos[mId].push({tag,url:cv.toDataURL('image/jpeg',.8),fh});
@@ -223,7 +223,7 @@ function validar(){
   if(!state.turno)err.push('- Falta el Turno.');
   if(!state.analista.trim())err.push('- Falta el nombre del Analista.');
   CONFIG.MAQUINAS.forEach(m=>{
-    if(!(state.ofs[m.id]||'').trim())err.push(`- Falta la OF en ${m.nombre}.`);
+    if(!(state.ofs[m.id]||'').trim())err.push(`- Falta la Orden de Fabricación en ${m.nombre}.`);
     if(!(state.silos[m.id]||'').trim())err.push(`- Falta el Silo en ${m.nombre}.`);
     if(!(state.mats[m.id]||'').trim())err.push(`- Falta el Material en ${m.nombre}.`);
     const c=(state.fotos[m.id]||[]).length;
@@ -240,10 +240,10 @@ async function genPDF(){
   document.getElementById('loadTxt').textContent='Generando PDF y respaldo...';ld.style.display='flex';
   try{
     const{jsPDF}=window.jspdf,doc=new jsPDF('p','mm','a4');
-    doc.setFillColor(15,23,42);doc.rect(10,10,190,24,'F');
-    doc.setTextColor(255,255,255);doc.setFontSize(14);doc.setFont(undefined,'bold');
+    doc.setFillColor(76,13,27);doc.rect(10,10,190,24,'F');
+    doc.setTextColor(251,191,36);doc.setFontSize(14);doc.setFont(undefined,'bold');
     doc.text('REPORTE MASCOTA',15,20);
-    doc.setFontSize(9);doc.setFont(undefined,'normal');
+    doc.setTextColor(255,255,255);doc.setFontSize(9);doc.setFont(undefined,'normal');
     doc.text(`Fecha: ${state.fecha}  |  Vence: ${state.fechaVenc}  |  Turno: ${state.turno}  |  Analista: ${state.analista}`,15,28);
     let y=42,tot=0,ofsArr=[],obsArr=[];
     for(const m of CONFIG.MAQUINAS){
@@ -252,10 +252,10 @@ async function genPDF(){
       ofsArr.push(`${m.nombre}: OF ${ofv} | Silo ${silov} [${matv}]`);tot+=fs.length;
       if((state.obs[m.id]||'').trim())obsArr.push(`${m.nombre}: ${ob}`);
       if(y>230){doc.addPage();y=16}
-      doc.setFillColor(226,232,240);doc.rect(10,y,190,12,'F');
-      doc.setTextColor(15,23,42);doc.setFontSize(10.5);doc.setFont(undefined,'bold');
+      doc.setFillColor(253,242,244);doc.rect(10,y,190,12,'F');
+      doc.setTextColor(76,13,27);doc.setFontSize(10.5);doc.setFont(undefined,'bold');
       doc.text(`${m.nombre.toUpperCase()} — OF: ${ofv}  |  Silo: ${silov}  (${fs.length} fotos)`,14,y+5);
-      doc.setFontSize(8.5);doc.setTextColor(2,132,199);
+      doc.setFontSize(8.5);doc.setTextColor(159,18,57);
       doc.text(`Material: ${matv}`,14,y+10);y+=16;
       doc.setFontSize(8.5);doc.setFont(undefined,'normal');doc.setTextColor(71,85,105);
       const lines=doc.splitTextToSize(`Obs: ${ob}`,185);
@@ -290,12 +290,12 @@ async function genWA(){
       const cv=document.createElement('canvas');cv.width=1080;cv.height=H;
       const cx=cv.getContext('2d');
       cx.fillStyle='#fff';cx.fillRect(0,0,1080,H);
-      cx.fillStyle='#0f172a';cx.fillRect(0,0,1080,175);
-      cx.fillStyle='#38bdf8';cx.font='bold 32px sans-serif';
+      cx.fillStyle='#4c0d1b';cx.fillRect(0,0,1080,175);
+      cx.fillStyle='#fbbf24';cx.font='bold 32px sans-serif';
       cx.fillText(`${m.nombre.toUpperCase()} — OF: ${state.ofs[m.id]} | Silo: ${state.silos[m.id]}`,36,52);
-      cx.fillStyle='#fde047';cx.font='bold 23px sans-serif';
+      cx.fillStyle='#fff';cx.font='bold 23px sans-serif';
       cx.fillText(`Material: ${state.mats[m.id]}`,36,98);
-      cx.fillStyle='#f8fafc';cx.font='21px sans-serif';
+      cx.fillStyle='#fda4af';cx.font='21px sans-serif';
       cx.fillText(`Fecha: ${state.fecha} | Vence: ${state.fechaVenc} | Turno: ${state.turno} | Analista: ${state.analista}`,36,144);
       cx.fillStyle='#475569';cx.font='23px sans-serif';
       cx.fillText(`Obs: ${((state.obs[m.id]||'').trim()||'Sin observaciones').substring(0,85)}`,36,215);
