@@ -34,11 +34,12 @@
     .title { font-size: 0.95rem; font-weight: 700; margin: 0; color: #38bdf8; }
     .l-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-l { display: grid; grid-template-columns: 1fr 1.45fr; gap: 8px; }
     .full { grid-column: 1 / -1; }
     label { display: block; font-size: 0.78rem; color: var(--mut); margin-bottom: 4px; }
     input, select, textarea {
       width: 100%; background: #0f172a; border: 1px solid #475569; color: var(--txt);
-      padding: 10px; border-radius: 8px; font-size: 0.95rem;
+      padding: 10px; border-radius: 8px; font-size: 0.9rem;
     }
     input:focus, select:focus, textarea:focus { outline: 2px solid #38bdf8; border-color: transparent; }
     .pill { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
@@ -122,14 +123,67 @@ const CONFIG = {
   URL: 'https://script.google.com/macros/s/AKfycbzkLuLo3crgOr6hqTsM8A9UxW8BAawLTd3nqKPt93pRnub55r-GpWOTOxCI3cjG_ZDKTw/exec',
   MIN: 3,
   LINEAS: [
-    { id: 'l1', nombre: 'Línea 1' },
-    { id: 'l2', nombre: 'Línea 2' },
-    { id: 'l3', nombre: 'Línea 3' }
+    {
+      id: 'l1',
+      nombre: 'Línea 1',
+      materiales: [
+        'M028 - SUPER CAN CACHORRO 18KGX1UN',
+        'M029 - CHAMPS PERRO CARNE TACO 20KGX1UN',
+        'M033 - SUPER CAN CARNE HUESO 18KILOS',
+        'M034 - SUPER CAN POLLO 18KILOS',
+        'M035 - DOGOURMET CARNE PARRILLA EXTRA 20KGX1UN',
+        'M324 - DOGOURMET CARNE A LA PARRILLA 18KGx1UN',
+        'M327 - DOGOURMET POLLO A LA BRASA 18KGx1UN',
+        'M329 - DOGOURMET CACHORROS 18KGx1UN',
+        'M351 - DOGOURMET ASADO NEGRO 18KGx1UN',
+        'M378 - DOGOURMET PARRILLA MIXTA 18KGx1UN',
+        'M802 - SUPER CAN CARNE HUESO 10KGx1UN',
+        'M803 - DOGOURMET CACHORROS 10KGx1UN',
+        'M806 - DOGOURMET CARNE A LA PARRILLA 10KGx1UN'
+      ]
+    },
+    {
+      id: 'l2',
+      nombre: 'Línea 2',
+      materiales: [
+        'M007 - SUPER CAN CACHORRO 2KGX6UN',
+        'M036 - DOGOURMET CARNE PARRILLA EXTRA 2,2KGX5UN',
+        'M326 - DOGOURMET CARNE A LA PARRILLA 2KGx6UN',
+        'M330 - DOGOURMET CACHORROS 2KGx6UN',
+        'M338 - DOGOURMET CARNE A LA PARRILLA 4KGx5UN',
+        'M339 - DOGOURMET POLLO A LA BRASA 4KGx5UN',
+        'M340 - SUPER CAN CARNE HUESO 4KGx5UN',
+        'M347 - DOGOURMET CARNE A LA PARRILLA 1KGx10UN',
+        'M352 - DOGOURMET ASADO NEGRO 4KGx5UN',
+        'M379 - DOGOURMET PARRILLA MIXTA 4KGX5UN',
+        'M380 - SUPER CAN CACHORROS 4 KGX5UN',
+        'M800 - SUPER CAN CARNE HUESO 2KGX6UN'
+      ]
+    },
+    {
+      id: 'l3',
+      nombre: 'Línea 3',
+      materiales: [
+        'M802 - SUPER CAN CARNE HUESO 10KGx1UN',
+        'M803 - DOGOURMET CACHORROS 10KGx1UN',
+        'M806 - DOGOURMET CARNE A LA PARRILLA 10KGx1UN',
+        'M028 - SUPER CAN CACHORRO 18KGX1UN',
+        'M029 - CHAMPS PERRO CARNE TACO 20KGX1UN',
+        'M033 - SUPER CAN CARNE HUESO 18KILOS',
+        'M034 - SUPER CAN POLLO 18KILOS',
+        'M035 - DOGOURMET CARNE PARRILLA EXTRA 20KGX1UN',
+        'M324 - DOGOURMET CARNE A LA PARRILLA 18KGx1UN',
+        'M327 - DOGOURMET POLLO A LA BRASA 18KGx1UN',
+        'M329 - DOGOURMET CACHORROS 18KGx1UN',
+        'M351 - DOGOURMET ASADO NEGRO 18KGx1UN',
+        'M378 - DOGOURMET PARRILLA MIXTA 18KGx1UN'
+      ]
+    }
   ]
 };
 
 let db, cap = null;
-let state = { fecha: new Date().toISOString().split('T')[0], turno: '', analista: '', ofs: {}, obs: {}, fotos: {} };
+let state = { fecha: new Date().toISOString().split('T')[0], turno: '', analista: '', ofs: {}, mats: {}, obs: {}, fotos: {} };
 
 function initDB() {
   return new Promise((res, rej) => {
@@ -151,7 +205,11 @@ function saveDraft() {
 function loadDraft() {
   return new Promise(res => {
     const r = db.transaction('borrador', 'readonly').objectStore('borrador').get('act');
-    r.onsuccess = () => { if (r.result?.d) state = { ...state, ...r.result.d }; res(); };
+    r.onsuccess = () => {
+      if (r.result?.d) state = { ...state, ...r.result.d };
+      if (!state.mats) state.mats = {};
+      res();
+    };
   });
 }
 
@@ -168,6 +226,10 @@ function render() {
     const cls = n >= CONFIG.MIN ? 'st-2' : (n > 0 ? 'st-1' : 'st-0');
     const lbl = n >= CONFIG.MIN ? `Completa • ${n}/${CONFIG.MIN}` : (n > 0 ? `Incompleta • ${n}/${CONFIG.MIN}` : `Faltante • 0/${CONFIG.MIN}`);
     const ths = fs.map((f, i) => `<div class="th"><img src="${f.url}"/><span>${f.tag}</span><button class="del" onclick="delFoto('${l.id}',${i})">×</button></div>`).join('');
+    const selMat = state.mats[l.id] || '';
+    const opts = ['<option value="">Seleccionar material...</option>']
+      .concat(l.materiales.map(m => `<option value="${m}" ${selMat === m ? 'selected' : ''}>${m}</option>`))
+      .join('');
 
     const card = document.createElement('div');
     card.className = 'card';
@@ -176,8 +238,16 @@ function render() {
         <p class="title">${l.nombre}</p>
         <span class="pill ${cls}">${lbl}</span>
       </div>
-      <label>Orden de Fabricación (OF) - ${l.nombre} *</label>
-      <input type="text" placeholder="Ej. OF-2026-045" value="${state.ofs[l.id] || ''}" oninput="setOF('${l.id}',this.value)" />
+      <div class="grid-l">
+        <div>
+          <label>OF - ${l.nombre} *</label>
+          <input type="text" placeholder="Ej. OF-045" value="${state.ofs[l.id] || ''}" oninput="setOF('${l.id}',this.value)" />
+        </div>
+        <div>
+          <label>Material - ${l.nombre} *</label>
+          <select onchange="setMat('${l.id}',this.value)">${opts}</select>
+        </div>
+      </div>
       <div class="btns">
         <label for="camIn" class="btn-c" onclick="return prepCam(event,'${l.id}',false)">📷 Foto Obligatoria (${Math.min(n,3)}/3)</label>
         <label for="camIn" class="btn-c btn-e" onclick="return prepCam(event,'${l.id}',true)">➕ Foto Extra</label>
@@ -190,12 +260,13 @@ function render() {
 }
 
 function setOF(id, v) { state.ofs[id] = v; saveDraft(); }
+function setMat(id, v) { state.mats[id] = v; saveDraft(); }
 function setObs(id, v) { state.obs[id] = v; saveDraft(); }
 
 function prepCam(e, lId, extra) {
-  if (!state.analista.trim() || !(state.ofs[lId] || '').trim()) {
+  if (!state.analista.trim() || !(state.ofs[lId] || '').trim() || !(state.mats[lId] || '').trim()) {
     e.preventDefault();
-    alert('Ingresa primero el nombre del Analista y la OF de esta línea para sellar la foto.');
+    alert('Ingresa primero el Analista, la OF y el Material de esta línea para sellar la foto.');
     return false;
   }
   cap = { lId, extra };
@@ -225,14 +296,16 @@ document.getElementById('camIn').addEventListener('change', e => {
 
       const now = new Date();
       const fh = `${now.toLocaleDateString('es-VE')} ${now.toLocaleTimeString('es-VE')}`;
-      const bh = Math.max(64, Math.round(h * 0.11));
-      cx.fillStyle = 'rgba(0,0,0,0.78)';
+      const bh = Math.max(84, Math.round(h * 0.145));
+      cx.fillStyle = 'rgba(0,0,0,0.82)';
       cx.fillRect(0, h - bh, w, bh);
-      const fs = Math.max(15, Math.round(w * 0.022));
+      const fs = Math.max(14, Math.round(w * 0.02));
       cx.fillStyle = '#fff'; cx.font = `bold ${fs}px sans-serif`;
-      cx.fillText(`${l.nombre} | ${tag} | OF: ${state.ofs[lId]}`, 16, h - bh + fs + 6);
-      cx.fillStyle = '#38bdf8'; cx.font = `${Math.round(fs * 0.92)}px sans-serif`;
-      cx.fillText(`Fecha/Hora: ${fh} | Analista: ${state.analista}`, 16, h - 12);
+      cx.fillText(`${l.nombre} | ${tag} | OF: ${state.ofs[lId]}`, 16, h - bh + fs + 5);
+      cx.fillStyle = '#fde047'; cx.font = `bold ${Math.round(fs * 0.9)}px sans-serif`;
+      cx.fillText(`Mat: ${state.mats[lId]}`, 16, h - bh + fs * 2 + 11);
+      cx.fillStyle = '#38bdf8'; cx.font = `${Math.round(fs * 0.88)}px sans-serif`;
+      cx.fillText(`Fecha/Hora: ${fh} | Analista: ${state.analista}`, 16, h - 10);
 
       if (!state.fotos[lId]) state.fotos[lId] = [];
       state.fotos[lId].push({ tag, url: cv.toDataURL('image/jpeg', 0.8), fh });
@@ -257,6 +330,7 @@ function validar() {
   if (!state.analista.trim()) err.push('- Falta el nombre del Analista.');
   CONFIG.LINEAS.forEach(l => {
     if (!(state.ofs[l.id] || '').trim()) err.push(`- Falta la OF en ${l.nombre}.`);
+    if (!(state.mats[l.id] || '').trim()) err.push(`- Falta el Material en ${l.nombre}.`);
     const c = (state.fotos[l.id] || []).length;
     if (c < CONFIG.MIN) err.push(`- ${l.nombre}: tiene ${c}/${CONFIG.MIN} fotos.`);
   });
@@ -283,16 +357,19 @@ async function genPDF() {
     let y = 42, tot = 0, ofsArr = [], obsArr = [];
     for (const l of CONFIG.LINEAS) {
       const ofv = state.ofs[l.id];
+      const matv = state.mats[l.id];
       const fs = state.fotos[l.id] || [];
       const ob = (state.obs[l.id] || '').trim() || 'Sin observaciones';
-      ofsArr.push(`${l.nombre}: ${ofv}`);
+      ofsArr.push(`${l.nombre}: ${ofv} [${matv}]`);
       tot += fs.length;
       if ((state.obs[l.id] || '').trim()) obsArr.push(`${l.nombre}: ${ob}`);
 
-      if (y > 235) { doc.addPage(); y = 16; }
-      doc.setFillColor(226, 232, 240); doc.rect(10, y, 190, 8, 'F');
-      doc.setTextColor(15, 23, 42); doc.setFontSize(11); doc.setFont(undefined, 'bold');
-      doc.text(`${l.nombre.toUpperCase()} — OF: ${ofv} (${fs.length} fotos)`, 14, y + 5.5); y += 12;
+      if (y > 230) { doc.addPage(); y = 16; }
+      doc.setFillColor(226, 232, 240); doc.rect(10, y, 190, 12, 'F');
+      doc.setTextColor(15, 23, 42); doc.setFontSize(10.5); doc.setFont(undefined, 'bold');
+      doc.text(`${l.nombre.toUpperCase()} — OF: ${ofv} (${fs.length} fotos)`, 14, y + 5);
+      doc.setFontSize(8.5); doc.setTextColor(2, 132, 199);
+      doc.text(`Material: ${matv}`, 14, y + 10); y += 16;
 
       doc.setFontSize(8.5); doc.setFont(undefined, 'normal'); doc.setTextColor(71, 85, 105);
       const lines = doc.splitTextToSize(`Obs: ${ob}`, 185);
@@ -316,7 +393,7 @@ async function genPDF() {
       opsResumen: ofsArr.join(' | '), totalFotos: tot, observacionesResumen: obsArr.join(' ; ') || 'Sin novedades'
     };
     await addCola(payload);
-    state.ofs = {}; state.obs = {}; state.fotos = {};
+    state.ofs = {}; state.mats = {}; state.obs = {}; state.fotos = {};
     saveDraft(); render();
     await syncCola();
   } catch (e) { alert('Error: ' + e.message); }
@@ -332,20 +409,22 @@ async function genWA() {
     const files = [];
     for (const l of CONFIG.LINEAS) {
       const fs = state.fotos[l.id] || [];
-      const H = 225 + Math.ceil(fs.length / 3) * 265;
+      const H = 250 + Math.ceil(fs.length / 3) * 265;
       const cv = document.createElement('canvas'); cv.width = 1080; cv.height = H;
       const cx = cv.getContext('2d');
       cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1080, H);
-      cx.fillStyle = '#0f172a'; cx.fillRect(0, 0, 1080, 150);
-      cx.fillStyle = '#38bdf8'; cx.font = 'bold 36px sans-serif';
-      cx.fillText(`${l.nombre.toUpperCase()} — OF: ${state.ofs[l.id]}`, 36, 58);
-      cx.fillStyle = '#f8fafc'; cx.font = '24px sans-serif';
-      cx.fillText(`Fecha: ${state.fecha} | ${state.turno} | Analista: ${state.analista}`, 36, 112);
+      cx.fillStyle = '#0f172a'; cx.fillRect(0, 0, 1080, 175);
+      cx.fillStyle = '#38bdf8'; cx.font = 'bold 34px sans-serif';
+      cx.fillText(`${l.nombre.toUpperCase()} — OF: ${state.ofs[l.id]}`, 36, 52);
+      cx.fillStyle = '#fde047'; cx.font = 'bold 24px sans-serif';
+      cx.fillText(`Material: ${state.mats[l.id]}`, 36, 98);
+      cx.fillStyle = '#f8fafc'; cx.font = '22px sans-serif';
+      cx.fillText(`Fecha: ${state.fecha} | ${state.turno} | Analista: ${state.analista}`, 36, 144);
 
       cx.fillStyle = '#475569'; cx.font = '24px sans-serif';
-      cx.fillText(`Obs: ${((state.obs[l.id] || '').trim() || 'Sin observaciones').substring(0, 85)}`, 36, 190);
+      cx.fillText(`Obs: ${((state.obs[l.id] || '').trim() || 'Sin observaciones').substring(0, 85)}`, 36, 215);
 
-      let y = 215;
+      let y = 240;
       for (let i = 0; i < fs.length; i++) {
         const col = i % 3; if (col === 0 && i > 0) y += 260;
         const img = await loadImg(fs[i].url);
