@@ -3,59 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#24161a" />
+  <meta name="theme-color" content="#380d19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <title>Seguimiento de Punto de Codificación</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
-    :root{--bg:#1c1215;--card:#2b1c20;--card2:#3d282e;--txt:#f8f3f4;--mut:#cbb4ba;--pri:#8f243c;--gold:#f3c64f;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--wa:#15803d}
+    :root{--bg:#220810;--card:#471120;--card2:#5e172b;--txt:#fdf8f9;--mut:#ecc2cd;--pri:#a61c40;--gold:#f5c84c;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--wa:#15803d}
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:radial-gradient(circle at top,#291a1e 0%,var(--bg) 70%);color:var(--txt);padding-bottom:104px}
-    header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#26181c,#180f12);padding:11px 16px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+    body{margin:0;background:radial-gradient(circle at top,#3b0d1b 0%,var(--bg) 72%);color:var(--txt);padding-bottom:104px}
+    header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#380c18,#1f060d);padding:11px 16px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
     .prog-wrap{display:flex;align-items:center;gap:8px;flex:1}
-    .prog-txt{font-size:.82rem;font-weight:700;color:#f8f3f4;white-space:nowrap}
-    .prog-bar{flex:1;max-width:130px;height:8px;background:#170e11;border-radius:999px;overflow:hidden;border:1px solid #54353d}
-    .prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#0284c7,var(--gold));transition:width .25s}
+    .prog-txt{font-size:.82rem;font-weight:700;color:#fdf8f9;white-space:nowrap}
+    .prog-bar{flex:1;max-width:130px;height:8px;background:#240710;border-radius:999px;overflow:hidden;border:1px solid #7a1e37}
+    .prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,var(--gold));transition:width .25s}
     .badge{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
-    .on{background:rgba(22,163,74,.2);color:#4ade80;border:1px solid var(--ok)}
-    .off{background:rgba(220,38,38,.2);color:#f87171;border:1px solid var(--err)}
+    .on{background:rgba(22,163,74,.22);color:#4ade80;border:1px solid var(--ok)}
+    .off{background:rgba(220,38,38,.22);color:#f87171;border:1px solid var(--err)}
     .wrap{max-width:720px;margin:0 auto;padding:14px}
-    .brand-card{background:#ffffff;color:#0f294a;border-radius:14px;padding:14px 16px 12px;margin-bottom:14px;text-align:center;border-bottom:4px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.32)}
-    .brand-card svg{width:195px;max-width:65%;height:auto;display:block;margin:0 auto 4px}
-    .brand-title{margin:2px 0 4px;font-size:.98rem;font-weight:800;color:#0b3b75;line-height:1.25;letter-spacing:.2px}
+    .brand-card{background:#ffffff;color:#0f294a;border-radius:14px;padding:12px 16px 12px;margin-bottom:14px;text-align:center;border-bottom:4px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    .brand-card svg{width:230px;max-width:74%;height:auto;display:block;margin:0 auto 2px}
+    .brand-title{margin:2px 0 4px;font-size:.98rem;font-weight:800;color:#003378;line-height:1.25;letter-spacing:.2px}
     .brand-sub{margin:0;font-size:.82rem;font-weight:700;color:#475569}
     .sync{background:#78350f;border:1px solid #f59e0b;color:#fef3c7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;font-size:.85rem}
     .sync button{background:#f59e0b;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700}
-    .card{background:linear-gradient(180deg,#2f1f24 0%,#26181c 100%);border-radius:14px;padding:15px;margin-bottom:14px;border:1px solid #4a2e35;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+    .card{background:linear-gradient(180deg,#4c1222 0%,#380c18 100%);border-radius:14px;padding:15px;margin-bottom:14px;border:1px solid #781d36;box-shadow:0 6px 18px rgba(0,0,0,.35)}
     .title{font-size:.98rem;font-weight:700;margin:0;color:var(--gold);letter-spacing:.2px}
-    .l-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(243,198,79,.16)}
+    .l-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(245,200,76,.22)}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .full{grid-column:1/-1;margin-top:10px}
     label{display:block;font-size:.78rem;color:var(--mut);margin-bottom:4px;font-weight:600}
-    input,select{width:100%;background:#170e11;border:1px solid #54353d;color:var(--txt);padding:10px;border-radius:9px;font-size:.9rem;transition:border-color .2s}
+    input,select{width:100%;background:#260912;border:1px solid #7d1f39;color:var(--txt);padding:10px;border-radius:9px;font-size:.9rem;transition:border-color .2s}
     input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
     .pill{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px}
-    .st-0{background:rgba(220,38,38,.2);color:#fca5a5;border:1px solid var(--err)}
-    .st-1{background:rgba(245,158,11,.2);color:#fde047;border:1px solid var(--warn)}
-    .st-2{background:rgba(22,163,74,.2);color:#86efac;border:1px solid var(--ok)}
+    .st-0{background:rgba(220,38,38,.24);color:#fca5a5;border:1px solid var(--err)}
+    .st-1{background:rgba(245,158,11,.24);color:#fde047;border:1px solid var(--warn)}
+    .st-2{background:rgba(22,163,74,.24);color:#86efac;border:1px solid var(--ok)}
     .btns{display:flex;gap:8px;margin:12px 0 10px}
-    .btn-c{flex:1;background:linear-gradient(135deg,#8f243c,#6d192c);color:#fff;padding:11px 8px;border-radius:9px;font-weight:700;font-size:.85rem;text-align:center;cursor:pointer;margin:0;user-select:none;border:1px solid rgba(243,198,79,.3);box-shadow:0 3px 10px rgba(0,0,0,.25)}
-    .btn-e{background:var(--card2);border:1px solid #54353d}
+    .btn-c{flex:1;background:linear-gradient(135deg,#ad1d43,#801330);color:#fff;padding:11px 8px;border-radius:9px;font-weight:700;font-size:.85rem;text-align:center;cursor:pointer;margin:0;user-select:none;border:1px solid rgba(245,200,76,.38);box-shadow:0 3px 10px rgba(0,0,0,.3)}
+    .btn-e{background:var(--card2);border:1px solid #85223d}
     .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .th{display:flex;flex-direction:column;border-radius:9px;overflow:hidden;border:1px solid #54353d;background:#170e11}
-    .th-head{background:#24161a;color:#f5d57a;font-size:.66rem;font-weight:700;text-align:center;padding:3px 2px;border-bottom:1px solid #4a2e35}
+    .th{display:flex;flex-direction:column;border-radius:9px;overflow:hidden;border:1px solid #7d1f39;background:#240710}
+    .th-head{background:#360b17;color:#fce08b;font-size:.66rem;font-weight:700;text-align:center;padding:3px 2px;border-bottom:1px solid #751d35}
     .th-img{position:relative;aspect-ratio:4/3;width:100%}
     .th-img img{width:100%;height:100%;object-fit:cover;display:block}
-    .del{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.9);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-weight:700;cursor:pointer;line-height:1}
-    .th-obs{width:100%;border:none;border-top:1px solid #4a2e35;border-radius:0;background:#1e1316;color:#f8f3f4;font-size:.73rem;padding:6px 4px;text-align:center}
-    .th-obs:focus{outline:1px solid var(--gold);text-align:left;background:#140c0e}
-    .foot{position:fixed;bottom:0;left:0;right:0;background:#180f12;border-top:1px solid #4a2e35;padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:30}
-    .foot button{flex:1;max-width:340px;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:.9rem;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
-    .b-pdf{background:linear-gradient(135deg,#8f243c,#6d192c);border:1px solid rgba(243,198,79,.35)}
+    .del{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.92);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-weight:700;cursor:pointer;line-height:1}
+    .th-obs{width:100%;border:none;border-top:1px solid #751d35;border-radius:0;background:#2e0a14;color:#fdf8f9;font-size:.73rem;padding:6px 4px;text-align:center}
+    .th-obs:focus{outline:1px solid var(--gold);text-align:left;background:#1f060d}
+    .foot{position:fixed;bottom:0;left:0;right:0;background:#220810;border-top:1px solid #751d35;padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:30}
+    .foot button{flex:1;max-width:340px;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:.9rem;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+    .b-pdf{background:linear-gradient(135deg,#ad1d43,#801330);border:1px solid rgba(245,200,76,.4)}
     .b-wa{background:linear-gradient(135deg,#16a34a,#15803d)}
-    #load{position:fixed;inset:0;background:rgba(24,15,18,.88);display:none;justify-content:center;align-items:center;z-index:50}
+    #load{position:fixed;inset:0;background:rgba(34,8,16,.9);display:none;justify-content:center;align-items:center;z-index:50}
   </style>
 </head>
 <body>
@@ -68,21 +68,24 @@
 </header>
 <div class="wrap">
   <div class="brand-card">
-    <svg id="polarSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 112">
+    <svg id="polarSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 108">
       <defs>
-        <linearGradient id="pGrad1" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#003882"/>
-          <stop offset="55%" stop-color="#0072ce"/>
+        <linearGradient id="pG1" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#003378"/>
+          <stop offset="55%" stop-color="#0073cf"/>
           <stop offset="100%" stop-color="#38bdf8"/>
         </linearGradient>
-        <linearGradient id="pGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+        <linearGradient id="pG2" x1="100%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stop-color="#002b66"/>
-          <stop offset="100%" stop-color="#0082d6"/>
+          <stop offset="60%" stop-color="#0073cf"/>
+          <stop offset="100%" stop-color="#38bdf8"/>
         </linearGradient>
       </defs>
-      <path d="M58 68 C22 86, 48 112, 165 86 C265 64, 336 28, 314 12 C298 1, 245 14, 185 33 C238 20, 282 14, 290 22 C298 31, 232 58, 152 74 C76 89, 52 77, 68 64 Z" fill="url(#pGrad1)"/>
-      <path d="M302 44 C332 28, 308 4, 195 28 C102 48, 32 82, 52 97 C66 107, 114 95, 168 79 C120 90, 78 94, 71 86 C64 78, 126 52, 204 36 C276 22, 298 34, 286 46 Z" fill="url(#pGrad2)" opacity="0.9"/>
-      <text x="180" y="62" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="22" letter-spacing="1" fill="#002d62">EMPRESAS POLAR</text>
+      <path d="M92 41 C116 20, 212 8, 286 14 C304 15, 304 25, 282 29 C222 38, 146 36, 114 41 Z" fill="url(#pG1)"/>
+      <path d="M288 67 C264 88, 168 100, 94 94 C76 93, 76 83, 98 79 C158 70, 234 72, 266 67 Z" fill="url(#pG2)"/>
+      <text x="190" y="62" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" fill="#003378" letter-spacing="0.8">
+        <tspan font-size="27">E</tspan><tspan font-size="20">MPRESAS </tspan><tspan font-size="27">P</tspan><tspan font-size="20">OLAR</tspan>
+      </text>
     </svg>
     <p class="brand-title">SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO</p>
     <p class="brand-sub">Planta Chivacoa 0713</p>
@@ -112,7 +115,7 @@
   <button class="b-wa" onclick="genWA()">📲 Imágenes WhatsApp</button>
   <button class="b-pdf" onclick="genPDF()">📄 PDF + Nube</button>
 </div>
-<div id="load"><p id="loadTxt" style="font-weight:700;color:#f3c64f;">Procesando reporte...</p></div>
+<div id="load"><p id="loadTxt" style="font-weight:700;color:#f5c84c;">Procesando reporte...</p></div>
 <script>
 const M13=[
   'M028 - SUPER CAN CACHORRO 18KGX1UN','M029 - CHAMPS PERRO CARNE TACO 20KGX1UN',
@@ -240,12 +243,12 @@ document.getElementById('camIn').addEventListener('change',e=>{
       const cx=cv.getContext('2d');cx.drawImage(img,0,0,w,h);
       const now=new Date(),fh=`${now.toLocaleDateString('es-VE')} ${now.toLocaleTimeString('es-VE')}`;
       const bh=Math.max(88,Math.round(h*.15)),fs=Math.max(14,Math.round(w*.019));
-      cx.fillStyle='rgba(36,22,26,.86)';cx.fillRect(0,h-bh,w,bh);
+      cx.fillStyle='rgba(48,10,21,.88)';cx.fillRect(0,h-bh,w,bh);
       cx.fillStyle='#fff';cx.font=`bold ${fs}px sans-serif`;
       cx.fillText(`${m.nombre} | ${tag} | OF: ${state.ofs[mId]} | Silo: ${state.silos[mId]}`,16,h-bh+fs+5);
-      cx.fillStyle='#f3c64f';cx.font=`bold ${Math.round(fs*.9)}px sans-serif`;
+      cx.fillStyle='#f5c84c';cx.font=`bold ${Math.round(fs*.9)}px sans-serif`;
       cx.fillText(`Mat: ${state.mats[mId]}`,16,h-bh+fs*2+11);
-      cx.fillStyle='#f4b8c4';cx.font=`${Math.round(fs*.88)}px sans-serif`;
+      cx.fillStyle='#f9b4c7';cx.font=`${Math.round(fs*.88)}px sans-serif`;
       cx.fillText(`Fecha: ${fh} | Vence: ${state.fechaVenc} | Analista: ${state.analista}`,16,h-10);
       if(!state.fotos[mId])state.fotos[mId]=[];
       state.fotos[mId].push({tag,url:cv.toDataURL('image/jpeg',.8),fh,obs:''});
@@ -282,8 +285,8 @@ function getLogoData(){
     const svg=new XMLSerializer().serializeToString(document.getElementById('polarSvg'));
     const img=new Image();
     img.onload=()=>{
-      const c=document.createElement('canvas');c.width=360;c.height=112;
-      c.getContext('2d').drawImage(img,0,0,360,112);
+      const c=document.createElement('canvas');c.width=380;c.height=108;
+      c.getContext('2d').drawImage(img,0,0,380,108);
       res({url:c.toDataURL('image/png'),img});
     };
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
@@ -296,23 +299,23 @@ async function genPDF(){
   document.getElementById('loadTxt').textContent='Generando PDF y respaldo...';ld.style.display='flex';
   try{
     const{jsPDF}=window.jspdf,doc=new jsPDF('p','mm','a4'),logo=await getLogoData();
-    doc.setFillColor(92,26,42);doc.rect(10,10,190,27,'F');
-    doc.setFillColor(255,255,255);doc.roundedRect(13,12.5,42,14,2,2,'F');
-    doc.addImage(logo.url,'PNG',14,13.5,40,12);
-    doc.setTextColor(243,198,79);doc.setFontSize(10.5);doc.setFont(undefined,'bold');
-    doc.text('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',58,18.5);
+    doc.setFillColor(105,22,45);doc.rect(10,10,190,27,'F');
+    doc.setFillColor(255,255,255);doc.roundedRect(13,12.5,44,14,2,2,'F');
+    doc.addImage(logo.url,'PNG',14,13.5,42,12);
+    doc.setTextColor(245,200,76);doc.setFontSize(10.2);doc.setFont(undefined,'bold');
+    doc.text('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',60,18.5);
     doc.setTextColor(255,255,255);doc.setFontSize(8.5);doc.setFont(undefined,'normal');
-    doc.text('Planta Chivacoa 0713',58,24);
+    doc.text('Planta Chivacoa 0713',60,24);
     doc.text(`Fecha: ${state.fecha}  |  Vence: ${state.fechaVenc}  |  Turno: ${state.turno}  |  Analista: ${state.analista}`,14,33);
     let y=43,tot=0,ofsArr=[],obsArr=[];
     for(const m of CONFIG.MAQUINAS){
       const ofv=state.ofs[m.id],silov=state.silos[m.id],matv=state.mats[m.id],fs=state.fotos[m.id]||[];
       ofsArr.push(`${m.nombre}: OF ${ofv} | Silo ${silov} [${matv}]`);tot+=fs.length;
       if(y>230){doc.addPage();y=16}
-      doc.setFillColor(248,238,240);doc.rect(10,y,190,12,'F');
-      doc.setTextColor(92,26,42);doc.setFontSize(10.5);doc.setFont(undefined,'bold');
+      doc.setFillColor(252,238,242);doc.rect(10,y,190,12,'F');
+      doc.setTextColor(105,22,45);doc.setFontSize(10.5);doc.setFont(undefined,'bold');
       doc.text(`${m.nombre.toUpperCase()} — OF: ${ofv}  |  Silo: ${silov}  (${fs.length} fotos)`,14,y+5);
-      doc.setFontSize(8.5);doc.setTextColor(143,36,60);
+      doc.setFontSize(8.5);doc.setTextColor(166,28,64);
       doc.text(`Material: ${matv}`,14,y+10);y+=15;
       for(let r=0;r<fs.length;r+=3){
         if(y>235){doc.addPage();y=16}
@@ -321,7 +324,7 @@ async function genPDF(){
           const f=fs[r+c],x=12+c*63,ob=(f.obs||'').trim();
           if(ob)obsArr.push(`${m.nombre} (${f.tag}): ${ob}`);
           doc.addImage(f.url,'JPEG',x,y,60,43);
-          doc.setFontSize(7.5);doc.setTextColor(65,30,38);
+          doc.setFontSize(7.5);doc.setTextColor(80,20,38);
           const lns=doc.splitTextToSize(`${f.tag}: ${ob||'Sin observación'}`,60);
           doc.text(lns,x,y+46.5);
           maxH=Math.max(maxH,46+lns.length*3.3);
@@ -353,25 +356,25 @@ async function genWA(){
       const cv=document.createElement('canvas');cv.width=1080;cv.height=H;
       const cx=cv.getContext('2d');
       cx.fillStyle='#fff';cx.fillRect(0,0,1080,H);
-      cx.fillStyle='#5c1a2a';cx.fillRect(0,0,1080,192);
-      cx.fillStyle='#fff';cx.fillRect(30,24,210,72);
-      cx.drawImage(logo.img,35,28,200,64);
-      cx.fillStyle='#f3c64f';cx.font='bold 24px sans-serif';
-      cx.fillText('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',258,52);
+      cx.fillStyle='#69162d';cx.fillRect(0,0,1080,192);
+      cx.fillStyle='#fff';cx.fillRect(30,24,220,72);
+      cx.drawImage(logo.img,35,28,210,64);
+      cx.fillStyle='#f5c84c';cx.font='bold 23px sans-serif';
+      cx.fillText('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',268,52);
       cx.fillStyle='#fff';cx.font='bold 21px sans-serif';
-      cx.fillText(`Planta Chivacoa 0713  |  ${m.nombre.toUpperCase()} — OF: ${state.ofs[m.id]} | Silo: ${state.silos[m.id]}`,258,86);
-      cx.fillStyle='#f3c64f';cx.font='bold 21px sans-serif';
+      cx.fillText(`Planta Chivacoa 0713  |  ${m.nombre.toUpperCase()} — OF: ${state.ofs[m.id]} | Silo: ${state.silos[m.id]}`,268,86);
+      cx.fillStyle='#f5c84c';cx.font='bold 21px sans-serif';
       cx.fillText(`Material: ${state.mats[m.id]}`,30,134);
-      cx.fillStyle='#f4b8c4';cx.font='20px sans-serif';
+      cx.fillStyle='#f9b4c7';cx.font='20px sans-serif';
       cx.fillText(`Fecha: ${state.fecha} | Vence: ${state.fechaVenc} | Turno: ${state.turno} | Analista: ${state.analista}`,30,170);
       let y=212;
       for(let i=0;i<fs.length;i++){
         const col=i%3;if(col===0&&i>0)y+=300;
         const x=36+col*342,img=await loadImg(fs[i].url);
         cx.drawImage(img,x,y,324,243);
-        cx.fillStyle='#f8eef0';cx.fillRect(x,y+243,324,42);
-        cx.strokeStyle='#d6b4bc';cx.strokeRect(x,y+243,324,42);
-        cx.fillStyle='#5c1a2a';cx.font='bold 18px sans-serif';
+        cx.fillStyle='#fceef2';cx.fillRect(x,y+243,324,42);
+        cx.strokeStyle='#e2b4c2';cx.strokeRect(x,y+243,324,42);
+        cx.fillStyle='#69162d';cx.font='bold 18px sans-serif';
         const txt=`${fs[i].tag}: ${(fs[i].obs||'').trim()||'Sin obs.'}`;
         cx.fillText(txt.length>34?txt.substring(0,33)+'…':txt,x+8,y+270);
       }
