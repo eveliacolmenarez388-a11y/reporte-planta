@@ -30,6 +30,8 @@
     .brand-sub{margin:0;font-size:.82rem;font-weight:700;color:#475569}
     .sync{background:#78350f;border:1px solid #f59e0b;color:#fef3c7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;font-size:.85rem}
     .sync button{background:#f59e0b;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700}
+    .pdf-bar{background:#14532d;border:1px solid #4ade80;color:#dcfce7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem}
+    .pdf-bar button{background:#22c55e;color:#052e16;border:none;padding:7px 11px;border-radius:7px;font-weight:800;cursor:pointer;white-space:nowrap}
     .card{background:linear-gradient(180deg,#541124 0%,#3d0b19 100%);border-radius:14px;padding:15px;margin-bottom:14px;border:1px solid #851d3a;box-shadow:0 6px 18px rgba(0,0,0,.35)}
     .title{font-size:.98rem;font-weight:700;margin:0;color:var(--gold);letter-spacing:.2px}
     .l-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(245,200,76,.22)}
@@ -74,7 +76,7 @@
     <span id="totFotos" class="prog-txt">📷 0/9</span>
     <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
   </div>
-  <button id="verBadge" class="ver-btn" onclick="openVer()">v2.1</button>
+  <button id="verBadge" class="ver-btn" onclick="openVer()">v2.2</button>
   <span id="net" class="badge on">● En línea</span>
 </header>
 <div class="wrap">
@@ -85,10 +87,14 @@
       <text x="210" y="64" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#003876" letter-spacing="1.2">EMPRESAS POLAR</text>
     </svg>
     <p class="brand-title">SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO</p>
-    <p class="brand-sub">Planta Chivacoa 0713 • <span id="verSub">Versión 2.1</span></p>
+    <p class="brand-sub">Planta Chivacoa 0713 • <span id="verSub">Versión v2.2</span></p>
   </div>
 
   <div id="syncBar" class="sync"><span id="syncTxt">0 reportes en cola</span><button onclick="syncCola()">Sincronizar</button></div>
+  <div id="pdfShareBar" class="pdf-bar">
+    <span>✅ PDF guardado en Descargas</span>
+    <button onclick="shareLastPDF()">📲 Enviar PDF</button>
+  </div>
 
   <div class="card">
     <p class="title" style="margin-bottom:12px;">1. Datos Generales del Turno</p>
@@ -129,8 +135,9 @@
 </div>
 <div id="load"><p id="loadTxt" style="font-weight:700;color:#f5c84c;">Procesando reporte...</p></div>
 <script>
-const APP_VER='v2.1';
+const APP_VER='v2.2';
 const CHANGELOG=[
+  {v:'v2.2',f:'10/12/2026',d:'Al guardar el PDF abre automáticamente la opción para enviarlo por WhatsApp e incluye botón de reenvío.'},
   {v:'v2.1',f:'10/12/2026',d:'Máquinas independientes (permite generar desde 1 foto en máquinas activas) y registro de versiones.'},
   {v:'v2.0',f:'10/12/2026',d:'Logo oficial Empresas Polar, encabezado Planta Chivacoa 0713 e instalación independiente.'},
   {v:'v1.3',f:'10/12/2026',d:'Observación individual debajo de cada foto y tema vinotinto.'},
@@ -186,7 +193,7 @@ function calcVenc(f){
   if(dt.getMonth()!==(m-1+13)%12)dt.setDate(0);
   return`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
 }
-let db,cap=null;
+let db,cap=null,lastPdf=null;
 const hoy=new Date().toISOString().split('T')[0];
 let state={fecha:hoy,fechaVenc:calcVenc(hoy),turno:'',analista:'',ofs:{},silos:{},mats:{},fotos:{}};
 
@@ -229,7 +236,8 @@ function render(){
   CONFIG.MAQUINAS.forEach(m=>{
     const fs=state.fotos[m.id]||[],n=fs.length,act=hasData(m.id);
     obCount+=Math.min(n,CONFIG.REF);
-    const cls=n>=1?'st-2':(act?'st-0':'st-idle');
+    const cls=n>=1?'st-2':'st-0';
+    const pillCls=n>=1?'st-2':(act?'st-0':'st-idle');
     const lbl=n>=CONFIG.REF?`Completa • ${n}/${CONFIG.REF}`:(n>=1?`Lista • ${n}/${CONFIG.REF}`:(act?`Falta foto • 0/${CONFIG.REF}`:`Inactiva • 0/${CONFIG.REF}`));
     const ths=fs.map((f,i)=>`
       <div class="th">
@@ -241,7 +249,7 @@ function render(){
     const opts=['<option value="">Seleccionar material...</option>'].concat(m.materiales.map(x=>`<option value="${x}" ${selMat===x?'selected':''}>${x}</option>`)).join('');
     const card=document.createElement('div');card.className='card';
     card.innerHTML=`
-      <div class="l-top"><p class="title">${m.nombre}</p><span class="pill ${cls}">${lbl}</span></div>
+      <div class="l-top"><p class="title">${m.nombre}</p><span class="pill ${pillCls}">${lbl}</span></div>
       <div class="grid">
         <div><label>Orden de Fabricación *</label><input type="text" placeholder="Ej. OF-045" value="${state.ofs[m.id]||''}" oninput="setOF('${m.id}',this.value)"/></div>
         <div><label>Silo *</label><input type="text" placeholder="Ej. Silo 3" value="${state.silos[m.id]||''}" oninput="setSilo('${m.id}',this.value)"/></div>
@@ -343,10 +351,23 @@ function getLogoData(){
   });
 }
 
+async function shareLastPDF(){
+  if(!lastPdf)return;
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[lastPdf.file]})){
+      await navigator.share({title:lastPdf.title,text:lastPdf.text,files:[lastPdf.file]});
+    }else{
+      alert('El PDF ya se guardó en tu carpeta Descargas. Puedes adjuntarlo manualmente en WhatsApp.');
+    }
+  }catch(e){
+    if(e.name!=='AbortError')alert('El PDF se guardó en Descargas. Si deseas enviarlo ahora, toca el botón verde "Enviar PDF" arriba.');
+  }
+}
+
 async function genPDF(){
   if(!validar())return;
   const ld=document.getElementById('load');
-  document.getElementById('loadTxt').textContent='Generando PDF y respaldo...';ld.style.display='flex';
+  document.getElementById('loadTxt').textContent='Generando PDF y preparando WhatsApp...';ld.style.display='flex';
   try{
     const{jsPDF}=window.jspdf,doc=new jsPDF('p','mm','a4'),logo=await getLogoData();
     doc.setFillColor(105,22,45);doc.rect(10,10,190,27,'F');
@@ -384,16 +405,28 @@ async function genPDF(){
       }
       y+=4;
     }
-    const fileName=`SeguimientoCodificacion_${state.fecha}_${state.turno}_${state.analista.replace(/\s+/g,'_')}.pdf`;
+    const fSnap=state.fecha,tSnap=state.turno,aSnap=state.analista;
+    const fileName=`SeguimientoCodificacion_${fSnap}_${tSnap}_${aSnap.replace(/\s+/g,'_')}.pdf`;
     doc.save(fileName);
+    const pdfBlob=doc.output('blob');
+    const pdfFile=new File([pdfBlob],fileName,{type:'application/pdf'});
+    lastPdf={
+      file:pdfFile,
+      title:`Seguimiento Codificación ${fSnap}`,
+      text:`Reporte Seguimiento de Punto de Codificación - Planta Chivacoa 0713 (${fSnap} | Turno ${tSnap} | Analista: ${aSnap})`
+    };
     await addCola({
       id:'rep_'+Date.now(),fileName,pdfBase64:doc.output('datauristring').split(',')[1],
-      fecha:state.fecha,turno:`${state.turno} (Vence: ${state.fechaVenc})`,analista:state.analista,
+      fecha:fSnap,turno:`${tSnap} (Vence: ${state.fechaVenc})`,analista:aSnap,
       opsResumen:ofsArr.join(' | '),totalFotos:tot,observacionesResumen:obsArr.join(' ; ')||'Sin novedades'
     });
     state.ofs={};state.silos={};state.mats={};state.fotos={};
-    saveDraft();render();await syncCola();
-  }catch(e){alert('Error: '+e.message)}finally{ld.style.display='none'}
+    saveDraft();render();
+    document.getElementById('pdfShareBar').style.display='flex';
+    ld.style.display='none';
+    syncCola();
+    await shareLastPDF();
+  }catch(e){ld.style.display='none';alert('Error: '+e.message)}
 }
 
 async function genWA(){
