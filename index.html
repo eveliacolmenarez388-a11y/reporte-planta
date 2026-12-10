@@ -13,7 +13,7 @@
   <style>
     :root{--bg:#260711;--card:#4f1022;--card2:#69162e;--txt:#fdf8f9;--mut:#f0c4d0;--pri:#ad1a42;--gold:#f5c84c;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--wa:#15803d}
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:radial-gradient(circle at top,#420c1c 0%,var(--bg) 75%);color:var(--txt);padding-bottom:104px}
+    body{margin:0;background:radial-gradient(circle at top,#420c1c 0%,var(--bg) 75%);color:var(--txt);padding-bottom:96px}
     header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#420c1c,#24060f);padding:10px 14px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
     .prog-wrap{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
     .prog-txt{font-size:.8rem;font-weight:700;color:#fdf8f9;white-space:nowrap}
@@ -55,6 +55,8 @@
     .del{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.92);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-weight:700;cursor:pointer;line-height:1}
     .th-obs{width:100%;border:none;border-top:1px solid #801b37;border-radius:0;background:#330915;color:#fdf8f9;font-size:.73rem;padding:6px 4px;text-align:center}
     .th-obs:focus{outline:1px solid var(--gold);text-align:left;background:#21050d}
+    .dev-credit{text-align:center;padding:10px 8px 6px;color:var(--mut);font-size:.78rem;line-height:1.45;opacity:.92}
+    .dev-credit strong{color:var(--gold);font-weight:700}
     .foot{position:fixed;bottom:0;left:0;right:0;background:#24060f;border-top:1px solid #801b37;padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:30}
     .foot button{flex:1;max-width:340px;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:.9rem;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
     .b-pdf{background:linear-gradient(135deg,#b81d47,#851232);border:1px solid rgba(245,200,76,.4)}
@@ -76,7 +78,7 @@
     <span id="totFotos" class="prog-txt">📷 0/9</span>
     <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
   </div>
-  <button id="verBadge" class="ver-btn" onclick="openVer()">v2.2</button>
+  <button id="verBadge" class="ver-btn" onclick="openVer()">v2.3</button>
   <span id="net" class="badge on">● En línea</span>
 </header>
 <div class="wrap">
@@ -87,7 +89,7 @@
       <text x="210" y="64" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#003876" letter-spacing="1.2">EMPRESAS POLAR</text>
     </svg>
     <p class="brand-title">SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO</p>
-    <p class="brand-sub">Planta Chivacoa 0713 • <span id="verSub">Versión v2.2</span></p>
+    <p class="brand-sub">Planta Chivacoa 0713 • <span id="verSub">Versión 2.3</span></p>
   </div>
 
   <div id="syncBar" class="sync"><span id="syncTxt">0 reportes en cola</span><button onclick="syncCola()">Sincronizar</button></div>
@@ -112,6 +114,11 @@
     </div>
   </div>
   <div id="maquinas"></div>
+
+  <footer class="dev-credit">
+    Herramienta desarrollada por <strong>Rafael Torres y José Camacho</strong> Diciembre 2026<br/>
+    <span id="verFoot">Versión 2.3</span>
+  </footer>
 </div>
 
 <div id="verModal" class="modal" onclick="if(event.target===this)closeVer()">
@@ -135,8 +142,10 @@
 </div>
 <div id="load"><p id="loadTxt" style="font-weight:700;color:#f5c84c;">Procesando reporte...</p></div>
 <script>
-const APP_VER='v2.2';
+const APP_VER='v2.3';
+const APP_VER_NUM='2.3';
 const CHANGELOG=[
+  {v:'v2.3',f:'10/12/2026',d:'Marca de autoría en pie de página (Rafael Torres y José Camacho Diciembre 2026) y actualización a Versión 2.3.'},
   {v:'v2.2',f:'10/12/2026',d:'Al guardar el PDF abre automáticamente la opción para enviarlo por WhatsApp e incluye botón de reenvío.'},
   {v:'v2.1',f:'10/12/2026',d:'Máquinas independientes (permite generar desde 1 foto en máquinas activas) y registro de versiones.'},
   {v:'v2.0',f:'10/12/2026',d:'Logo oficial Empresas Polar, encabezado Planta Chivacoa 0713 e instalación independiente.'},
@@ -226,7 +235,8 @@ function hasData(id){
 }
 function render(){
   document.getElementById('verBadge').textContent=APP_VER;
-  document.getElementById('verSub').textContent=`Versión ${APP_VER}`;
+  document.getElementById('verSub').textContent=`Versión ${APP_VER_NUM}`;
+  document.getElementById('verFoot').textContent=`Versión ${APP_VER_NUM}`;
   document.getElementById('fecha').value=state.fecha;
   document.getElementById('fechaVenc').value=state.fechaVenc;
   document.getElementById('turno').value=state.turno;
@@ -236,7 +246,6 @@ function render(){
   CONFIG.MAQUINAS.forEach(m=>{
     const fs=state.fotos[m.id]||[],n=fs.length,act=hasData(m.id);
     obCount+=Math.min(n,CONFIG.REF);
-    const cls=n>=1?'st-2':'st-0';
     const pillCls=n>=1?'st-2':(act?'st-0':'st-idle');
     const lbl=n>=CONFIG.REF?`Completa • ${n}/${CONFIG.REF}`:(n>=1?`Lista • ${n}/${CONFIG.REF}`:(act?`Falta foto • 0/${CONFIG.REF}`:`Inactiva • 0/${CONFIG.REF}`));
     const ths=fs.map((f,i)=>`
@@ -377,7 +386,7 @@ async function genPDF(){
     doc.setTextColor(245,200,76);doc.setFontSize(10.2);doc.setFont(undefined,'bold');
     doc.text('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',60,18.5);
     doc.setTextColor(255,255,255);doc.setFontSize(8.5);doc.setFont(undefined,'normal');
-    doc.text(`Planta Chivacoa 0713  •  ${APP_VER}`,60,24);
+    doc.text(`Planta Chivacoa 0713  •  Versión ${APP_VER_NUM}`,60,24);
     doc.text(`Fecha: ${state.fecha}  |  Vence: ${state.fechaVenc}  |  Turno: ${state.turno}  |  Analista: ${state.analista}`,14,33);
     let y=43,tot=0,ofsArr=[],obsArr=[];
     for(const m of getActivas()){
@@ -405,6 +414,8 @@ async function genPDF(){
       }
       y+=4;
     }
+    doc.setFontSize(7.5);doc.setTextColor(130,90,102);
+    doc.text(`Herramienta desarrollada por Rafael Torres y José Camacho Diciembre 2026 • Versión ${APP_VER_NUM}`,105,290,{align:'center'});
     const fSnap=state.fecha,tSnap=state.turno,aSnap=state.analista;
     const fileName=`SeguimientoCodificacion_${fSnap}_${tSnap}_${aSnap.replace(/\s+/g,'_')}.pdf`;
     doc.save(fileName);
