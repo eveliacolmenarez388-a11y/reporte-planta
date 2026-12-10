@@ -7,18 +7,25 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>Reporte Mascota</title>
+  <title>Seguimiento de Punto de Codificación</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root{--bg:#1c1215;--card:#2b1c20;--card2:#3d282e;--txt:#f8f3f4;--mut:#cbb4ba;--pri:#8f243c;--gold:#f3c64f;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--wa:#15803d}
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     body{margin:0;background:radial-gradient(circle at top,#291a1e 0%,var(--bg) 70%);color:var(--txt);padding-bottom:104px}
-    header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#26181c,#180f12);padding:14px 16px;border-bottom:1px solid #4a2e35;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-    header h1{margin:0;font-size:1.08rem;letter-spacing:.3px;color:#f8f3f4}
-    .badge{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px}
+    header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#26181c,#180f12);padding:11px 16px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+    .prog-wrap{display:flex;align-items:center;gap:8px;flex:1}
+    .prog-txt{font-size:.82rem;font-weight:700;color:#f8f3f4;white-space:nowrap}
+    .prog-bar{flex:1;max-width:130px;height:8px;background:#170e11;border-radius:999px;overflow:hidden;border:1px solid #54353d}
+    .prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#0284c7,var(--gold));transition:width .25s}
+    .badge{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
     .on{background:rgba(22,163,74,.2);color:#4ade80;border:1px solid var(--ok)}
     .off{background:rgba(220,38,38,.2);color:#f87171;border:1px solid var(--err)}
     .wrap{max-width:720px;margin:0 auto;padding:14px}
+    .brand-card{background:#ffffff;color:#0f294a;border-radius:14px;padding:14px 16px 12px;margin-bottom:14px;text-align:center;border-bottom:4px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.32)}
+    .brand-card svg{width:195px;max-width:65%;height:auto;display:block;margin:0 auto 4px}
+    .brand-title{margin:2px 0 4px;font-size:.98rem;font-weight:800;color:#0b3b75;line-height:1.25;letter-spacing:.2px}
+    .brand-sub{margin:0;font-size:.82rem;font-weight:700;color:#475569}
     .sync{background:#78350f;border:1px solid #f59e0b;color:#fef3c7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;font-size:.85rem}
     .sync button{background:#f59e0b;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700}
     .card{background:linear-gradient(180deg,#2f1f24 0%,#26181c 100%);border-radius:14px;padding:15px;margin-bottom:14px;border:1px solid #4a2e35;box-shadow:0 6px 18px rgba(0,0,0,.3)}
@@ -53,11 +60,36 @@
 </head>
 <body>
 <header>
-  <h1>Reporte Mascota</h1>
+  <div class="prog-wrap">
+    <span id="totFotos" class="prog-txt">📷 0/9 fotos</span>
+    <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
+  </div>
   <span id="net" class="badge on">● En línea</span>
 </header>
 <div class="wrap">
+  <div class="brand-card">
+    <svg id="polarSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 112">
+      <defs>
+        <linearGradient id="pGrad1" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#003882"/>
+          <stop offset="55%" stop-color="#0072ce"/>
+          <stop offset="100%" stop-color="#38bdf8"/>
+        </linearGradient>
+        <linearGradient id="pGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#002b66"/>
+          <stop offset="100%" stop-color="#0082d6"/>
+        </linearGradient>
+      </defs>
+      <path d="M58 68 C22 86, 48 112, 165 86 C265 64, 336 28, 314 12 C298 1, 245 14, 185 33 C238 20, 282 14, 290 22 C298 31, 232 58, 152 74 C76 89, 52 77, 68 64 Z" fill="url(#pGrad1)"/>
+      <path d="M302 44 C332 28, 308 4, 195 28 C102 48, 32 82, 52 97 C66 107, 114 95, 168 79 C120 90, 78 94, 71 86 C64 78, 126 52, 204 36 C276 22, 298 34, 286 46 Z" fill="url(#pGrad2)" opacity="0.9"/>
+      <text x="180" y="62" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="22" letter-spacing="1" fill="#002d62">EMPRESAS POLAR</text>
+    </svg>
+    <p class="brand-title">SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO</p>
+    <p class="brand-sub">Planta Chivacoa 0713</p>
+  </div>
+
   <div id="syncBar" class="sync"><span id="syncTxt">0 reportes en cola</span><button onclick="syncCola()">Sincronizar</button></div>
+
   <div class="card">
     <p class="title" style="margin-bottom:12px;">1. Datos Generales del Turno</p>
     <div class="grid">
@@ -149,8 +181,10 @@ function render(){
   document.getElementById('turno').value=state.turno;
   document.getElementById('analista').value=state.analista;
   const cont=document.getElementById('maquinas');cont.innerHTML='';
+  let obCount=0,obTotal=CONFIG.MAQUINAS.length*CONFIG.MIN;
   CONFIG.MAQUINAS.forEach(m=>{
     const fs=state.fotos[m.id]||[],n=fs.length;
+    obCount+=Math.min(n,CONFIG.MIN);
     const cls=n>=CONFIG.MIN?'st-2':(n>0?'st-1':'st-0');
     const lbl=n>=CONFIG.MIN?`Completa • ${n}/${CONFIG.MIN}`:(n>0?`Incompleta • ${n}/${CONFIG.MIN}`:`Faltante • 0/${CONFIG.MIN}`);
     const ths=fs.map((f,i)=>`
@@ -176,6 +210,8 @@ function render(){
       <div class="thumbs">${ths}</div>`;
     cont.appendChild(card);
   });
+  document.getElementById('totFotos').textContent=`📷 ${obCount}/${obTotal} fotos`;
+  document.getElementById('progFill').style.width=`${Math.round((obCount/obTotal)*100)}%`;
 }
 function setOF(id,v){state.ofs[id]=v;saveDraft()}
 function setSilo(id,v){state.silos[id]=v;saveDraft()}
@@ -241,18 +277,34 @@ function validar(){
 }
 const loadImg=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
 
+function getLogoData(){
+  return new Promise(res=>{
+    const svg=new XMLSerializer().serializeToString(document.getElementById('polarSvg'));
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');c.width=360;c.height=112;
+      c.getContext('2d').drawImage(img,0,0,360,112);
+      res({url:c.toDataURL('image/png'),img});
+    };
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  });
+}
+
 async function genPDF(){
   if(!validar())return;
   const ld=document.getElementById('load');
   document.getElementById('loadTxt').textContent='Generando PDF y respaldo...';ld.style.display='flex';
   try{
-    const{jsPDF}=window.jspdf,doc=new jsPDF('p','mm','a4');
-    doc.setFillColor(92,26,42);doc.rect(10,10,190,24,'F');
-    doc.setTextColor(243,198,79);doc.setFontSize(14);doc.setFont(undefined,'bold');
-    doc.text('REPORTE MASCOTA',15,20);
-    doc.setTextColor(255,255,255);doc.setFontSize(9);doc.setFont(undefined,'normal');
-    doc.text(`Fecha: ${state.fecha}  |  Vence: ${state.fechaVenc}  |  Turno: ${state.turno}  |  Analista: ${state.analista}`,15,28);
-    let y=42,tot=0,ofsArr=[],obsArr=[];
+    const{jsPDF}=window.jspdf,doc=new jsPDF('p','mm','a4'),logo=await getLogoData();
+    doc.setFillColor(92,26,42);doc.rect(10,10,190,27,'F');
+    doc.setFillColor(255,255,255);doc.roundedRect(13,12.5,42,14,2,2,'F');
+    doc.addImage(logo.url,'PNG',14,13.5,40,12);
+    doc.setTextColor(243,198,79);doc.setFontSize(10.5);doc.setFont(undefined,'bold');
+    doc.text('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',58,18.5);
+    doc.setTextColor(255,255,255);doc.setFontSize(8.5);doc.setFont(undefined,'normal');
+    doc.text('Planta Chivacoa 0713',58,24);
+    doc.text(`Fecha: ${state.fecha}  |  Vence: ${state.fechaVenc}  |  Turno: ${state.turno}  |  Analista: ${state.analista}`,14,33);
+    let y=43,tot=0,ofsArr=[],obsArr=[];
     for(const m of CONFIG.MAQUINAS){
       const ofv=state.ofs[m.id],silov=state.silos[m.id],matv=state.mats[m.id],fs=state.fotos[m.id]||[];
       ofsArr.push(`${m.nombre}: OF ${ofv} | Silo ${silov} [${matv}]`);tot+=fs.length;
@@ -278,7 +330,7 @@ async function genPDF(){
       }
       y+=4;
     }
-    const fileName=`ReporteMascota_${state.fecha}_${state.turno}_${state.analista.replace(/\s+/g,'_')}.pdf`;
+    const fileName=`SeguimientoCodificacion_${state.fecha}_${state.turno}_${state.analista.replace(/\s+/g,'_')}.pdf`;
     doc.save(fileName);
     await addCola({
       id:'rep_'+Date.now(),fileName,pdfBase64:doc.output('datauristring').split(',')[1],
@@ -295,20 +347,24 @@ async function genWA(){
   const ld=document.getElementById('load');
   document.getElementById('loadTxt').textContent='Generando imágenes WhatsApp...';ld.style.display='flex';
   try{
-    const files=[];
+    const files=[],logo=await getLogoData();
     for(const m of CONFIG.MAQUINAS){
-      const fs=state.fotos[m.id]||[],rows=Math.ceil(fs.length/3),H=195+rows*300;
+      const fs=state.fotos[m.id]||[],rows=Math.ceil(fs.length/3),H=215+rows*300;
       const cv=document.createElement('canvas');cv.width=1080;cv.height=H;
       const cx=cv.getContext('2d');
       cx.fillStyle='#fff';cx.fillRect(0,0,1080,H);
-      cx.fillStyle='#5c1a2a';cx.fillRect(0,0,1080,175);
-      cx.fillStyle='#f3c64f';cx.font='bold 32px sans-serif';
-      cx.fillText(`${m.nombre.toUpperCase()} — OF: ${state.ofs[m.id]} | Silo: ${state.silos[m.id]}`,36,52);
-      cx.fillStyle='#fff';cx.font='bold 23px sans-serif';
-      cx.fillText(`Material: ${state.mats[m.id]}`,36,98);
-      cx.fillStyle='#f4b8c4';cx.font='21px sans-serif';
-      cx.fillText(`Fecha: ${state.fecha} | Vence: ${state.fechaVenc} | Turno: ${state.turno} | Analista: ${state.analista}`,36,144);
-      let y=195;
+      cx.fillStyle='#5c1a2a';cx.fillRect(0,0,1080,192);
+      cx.fillStyle='#fff';cx.fillRect(30,24,210,72);
+      cx.drawImage(logo.img,35,28,200,64);
+      cx.fillStyle='#f3c64f';cx.font='bold 24px sans-serif';
+      cx.fillText('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',258,52);
+      cx.fillStyle='#fff';cx.font='bold 21px sans-serif';
+      cx.fillText(`Planta Chivacoa 0713  |  ${m.nombre.toUpperCase()} — OF: ${state.ofs[m.id]} | Silo: ${state.silos[m.id]}`,258,86);
+      cx.fillStyle='#f3c64f';cx.font='bold 21px sans-serif';
+      cx.fillText(`Material: ${state.mats[m.id]}`,30,134);
+      cx.fillStyle='#f4b8c4';cx.font='20px sans-serif';
+      cx.fillText(`Fecha: ${state.fecha} | Vence: ${state.fechaVenc} | Turno: ${state.turno} | Analista: ${state.analista}`,30,170);
+      let y=212;
       for(let i=0;i<fs.length;i++){
         const col=i%3;if(col===0&&i>0)y+=300;
         const x=36+col*342,img=await loadImg(fs[i].url);
@@ -323,7 +379,7 @@ async function genWA(){
       files.push(new File([blob],`${m.nombre}_OF_${state.ofs[m.id]}_Silo_${state.silos[m.id]}.jpg`,{type:'image/jpeg'}));
     }
     if(navigator.canShare&&navigator.canShare({files})){
-      await navigator.share({title:`Reporte Mascota ${state.fecha}`,files});
+      await navigator.share({title:`Seguimiento Codificación ${state.fecha}`,files});
     }else{
       files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()});
       alert('Imágenes descargadas en tu galería.');
