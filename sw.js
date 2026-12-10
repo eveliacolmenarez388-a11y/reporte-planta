@@ -1,4 +1,4 @@
-const CACHE = 'codificacion-v2.3';
+const CACHE = 'codificacion-v2.4';
 const ASSETS = ['./', './index.html', './manifest.json', './logo.png', './icon.png'];
 
 self.addEventListener('install', e => {
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   if (e.request.mode === 'navigate' || e.request.url.includes('index.html')) {
     e.respondWith(
-      fetch(e.request).then(res => {
+      fetch(e.request, { cache: 'no-store' }).then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));
         return res;
