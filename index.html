@@ -123,7 +123,8 @@ const CONFIG = {
   MIN: 3,
   LINEAS: [
     { id: 'l1', nombre: 'Línea 1' },
-    { id: 'l2', nombre: 'Línea 2' }
+    { id: 'l2', nombre: 'Línea 2' },
+    { id: 'l3', nombre: 'Línea 3' }
   ]
 };
 
@@ -178,8 +179,8 @@ function render() {
       <label>Orden de Fabricación (OF) - ${l.nombre} *</label>
       <input type="text" placeholder="Ej. OF-2026-045" value="${state.ofs[l.id] || ''}" oninput="setOF('${l.id}',this.value)" />
       <div class="btns">
-        <label for="camIn" class="btn-c" onclick="return prepCam(event,'${l.id}',false)">📷 Foto (${Math.min(n,3)}/3)</label>
-        <label for="camIn" class="btn-c btn-e" onclick="return prepCam(event,'${l.id}',true)">➕ Extra</label>
+        <label for="camIn" class="btn-c" onclick="return prepCam(event,'${l.id}',false)">📷 Foto Obligatoria (${Math.min(n,3)}/3)</label>
+        <label for="camIn" class="btn-c btn-e" onclick="return prepCam(event,'${l.id}',true)">➕ Foto Extra</label>
       </div>
       <div class="thumbs">${ths}</div>
       <textarea rows="2" placeholder="Observaciones de ${l.nombre} (opcional)..." oninput="setObs('${l.id}',this.value)">${state.obs[l.id] || ''}</textarea>
