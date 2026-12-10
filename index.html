@@ -39,7 +39,6 @@
     input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
     .pill{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px}
     .st-0{background:rgba(220,38,38,.24);color:#fca5a5;border:1px solid var(--err)}
-    .st-1{background:rgba(245,158,11,.24);color:#fde047;border:1px solid var(--warn)}
     .st-2{background:rgba(22,163,74,.24);color:#86efac;border:1px solid var(--ok)}
     .btns{display:flex;gap:8px;margin:12px 0 10px}
     .btn-c{flex:1;background:linear-gradient(135deg,#b81d47,#851232);color:#fff;padding:11px 8px;border-radius:9px;font-weight:700;font-size:.85rem;text-align:center;cursor:pointer;margin:0;user-select:none;border:1px solid rgba(245,200,76,.38);box-shadow:0 3px 10px rgba(0,0,0,.3)}
@@ -71,15 +70,8 @@
   <div class="brand-card">
     <img id="polarLogo" class="brand-logo" src="./logo.png" alt="Empresas Polar" onerror="this.style.display='none';document.getElementById('polarSvg').style.display='block';" />
     <svg id="polarSvg" style="display:none;width:250px;max-width:75%;height:auto;margin:0 auto 4px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 118">
-      <defs>
-        <linearGradient id="sw1" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#003876"/><stop offset="50%" stop-color="#0073cf"/><stop offset="85%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#003876"/>
-        </linearGradient>
-      </defs>
-      <path d="M58 56 C24 72, 22 98, 92 98 C168 98, 355 58, 385 32 C402 17, 382 8, 332 14 C282 20, 215 36, 175 43 C228 33, 295 22, 342 19 C366 18, 374 24, 360 35 C328 58, 165 88, 96 88 C52 88, 46 72, 66 59 Z" fill="url(#sw1)"/>
-      <text x="210" y="64" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#003876" letter-spacing="1.2">
-        <tspan font-size="27">E</tspan><tspan font-size="21">MPRESAS </tspan><tspan font-size="27">P</tspan><tspan font-size="21">OLAR</tspan>
-      </text>
+      <path d="M58 56 C24 72, 22 98, 92 98 C168 98, 355 58, 385 32 C402 17, 382 8, 332 14 C282 20, 215 36, 175 43 C228 33, 295 22, 342 19 C366 18, 374 24, 360 35 C328 58, 165 88, 96 88 C52 88, 46 72, 66 59 Z" fill="#003876"/>
+      <text x="210" y="64" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#003876" letter-spacing="1.2">EMPRESAS POLAR</text>
     </svg>
     <p class="brand-title">SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO</p>
     <p class="brand-sub">Planta Chivacoa 0713</p>
@@ -130,7 +122,7 @@ const M2=[
 ];
 const CONFIG={
   URL:'https://script.google.com/macros/s/AKfycbzkLuLo3crgOr6hqTsM8A9UxW8BAawLTd3nqKPt93pRnub55r-GpWOTOxCI3cjG_ZDKTw/exec',
-  MIN:3,
+  REF:3,
   MAQUINAS:[
     {id:'m1',nombre:'Máquina 1',materiales:M13},
     {id:'m2',nombre:'Máquina 2',materiales:M2},
@@ -178,12 +170,12 @@ function render(){
   document.getElementById('turno').value=state.turno;
   document.getElementById('analista').value=state.analista;
   const cont=document.getElementById('maquinas');cont.innerHTML='';
-  let obCount=0,obTotal=CONFIG.MAQUINAS.length*CONFIG.MIN;
+  let obCount=0,obTotal=CONFIG.MAQUINAS.length*CONFIG.REF;
   CONFIG.MAQUINAS.forEach(m=>{
     const fs=state.fotos[m.id]||[],n=fs.length;
-    obCount+=Math.min(n,CONFIG.MIN);
-    const cls=n>=CONFIG.MIN?'st-2':(n>0?'st-1':'st-0');
-    const lbl=n>=CONFIG.MIN?`Completa • ${n}/${CONFIG.MIN}`:(n>0?`Incompleta • ${n}/${CONFIG.MIN}`:`Faltante • 0/${CONFIG.MIN}`);
+    obCount+=Math.min(n,CONFIG.REF);
+    const cls=n>=1?'st-2':'st-0';
+    const lbl=n>=CONFIG.REF?`Completa • ${n}/${CONFIG.REF}`:(n>=1?`Lista • ${n}/${CONFIG.REF}`:`Sin fotos • 0/${CONFIG.REF}`);
     const ths=fs.map((f,i)=>`
       <div class="th">
         <div class="th-head">${f.tag}</div>
@@ -201,7 +193,7 @@ function render(){
       </div>
       <div class="full"><label>Material *</label><select onchange="setMat('${m.id}',this.value)">${opts}</select></div>
       <div class="btns">
-        <label for="camIn" class="btn-c" onclick="return prepCam(event,'${m.id}',false)">📷 Foto Obligatoria (${Math.min(n,3)}/3)</label>
+        <label for="camIn" class="btn-c" onclick="return prepCam(event,'${m.id}',false)">📷 Tomar Foto (${Math.min(n,3)}/3)</label>
         <label for="camIn" class="btn-c btn-e" onclick="return prepCam(event,'${m.id}',true)">➕ Foto Extra</label>
       </div>
       <div class="thumbs">${ths}</div>`;
@@ -256,18 +248,27 @@ function delFoto(mId,i){
   state.fotos[mId].forEach((f,idx)=>f.tag=idx<3?`Muestra ${idx+1}/3`:`Extra #${idx-2}`);
   saveDraft();render();
 }
+function getActivas(){
+  return CONFIG.MAQUINAS.filter(m=>
+    (state.ofs[m.id]||'').trim()||
+    (state.silos[m.id]||'').trim()||
+    (state.mats[m.id]||'').trim()||
+    (state.fotos[m.id]||[]).length>0
+  );
+}
 function validar(){
   const err=[];
   if(!state.fecha)err.push('- Falta la Fecha.');
   if(!state.fechaVenc)err.push('- Falta la Fecha de Vencimiento.');
   if(!state.turno)err.push('- Falta el Turno.');
   if(!state.analista.trim())err.push('- Falta el nombre del Analista.');
-  CONFIG.MAQUINAS.forEach(m=>{
+  const act=getActivas();
+  if(!act.length)err.push('- Registra al menos una máquina con OF, Silo, Material y 1 foto.');
+  act.forEach(m=>{
     if(!(state.ofs[m.id]||'').trim())err.push(`- Falta la Orden de Fabricación en ${m.nombre}.`);
     if(!(state.silos[m.id]||'').trim())err.push(`- Falta el Silo en ${m.nombre}.`);
     if(!(state.mats[m.id]||'').trim())err.push(`- Falta el Material en ${m.nombre}.`);
-    const c=(state.fotos[m.id]||[]).length;
-    if(c<CONFIG.MIN)err.push(`- ${m.nombre}: tiene ${c}/${CONFIG.MIN} fotos.`);
+    if((state.fotos[m.id]||[]).length<1)err.push(`- Toma al menos 1 foto en ${m.nombre}.`);
   });
   if(err.length){alert('Corrige lo siguiente:\n\n'+err.join('\n'));return false}
   return true;
@@ -310,7 +311,7 @@ async function genPDF(){
     doc.text('Planta Chivacoa 0713',60,24);
     doc.text(`Fecha: ${state.fecha}  |  Vence: ${state.fechaVenc}  |  Turno: ${state.turno}  |  Analista: ${state.analista}`,14,33);
     let y=43,tot=0,ofsArr=[],obsArr=[];
-    for(const m of CONFIG.MAQUINAS){
+    for(const m of getActivas()){
       const ofv=state.ofs[m.id],silov=state.silos[m.id],matv=state.mats[m.id],fs=state.fotos[m.id]||[];
       ofsArr.push(`${m.nombre}: OF ${ofv} | Silo ${silov} [${matv}]`);tot+=fs.length;
       if(y>230){doc.addPage();y=16}
@@ -353,7 +354,7 @@ async function genWA(){
   document.getElementById('loadTxt').textContent='Generando imágenes WhatsApp...';ld.style.display='flex';
   try{
     const files=[],logo=await getLogoData();
-    for(const m of CONFIG.MAQUINAS){
+    for(const m of getActivas()){
       const fs=state.fotos[m.id]||[],rows=Math.ceil(fs.length/3),H=215+rows*300;
       const cv=document.createElement('canvas');cv.width=1080;cv.height=H;
       const cx=cv.getContext('2d');
