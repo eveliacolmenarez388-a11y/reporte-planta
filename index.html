@@ -7,480 +7,352 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>Reporte Técnico de Planta</title>
+  <title>Reporte Mascota</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
-    :root {
-      --bg: #0f172a; --card: #1e293b; --card2: #334155; --txt: #f8fafc;
-      --mut: #94a3b8; --pri: #0284c7; --ok: #16a34a; --warn: #d97706; --err: #dc2626; --wa: #15803d;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--txt); padding-bottom: 100px; }
-    header {
-      position: sticky; top: 0; z-index: 20; background: #020617; padding: 14px 16px;
-      border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center;
-    }
-    header h1 { margin: 0; font-size: 1.05rem; }
-    .badge { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-    .on { background: rgba(22,163,74,.2); color: #4ade80; border: 1px solid var(--ok); }
-    .off { background: rgba(220,38,38,.2); color: #f87171; border: 1px solid var(--err); }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
-    .sync {
-      background: #78350f; border: 1px solid #f59e0b; color: #fef3c7; padding: 10px 14px;
-      border-radius: 10px; margin-bottom: 14px; display: none; justify-content: space-between; align-items: center; font-size: 0.85rem;
-    }
-    .sync button { background: #f59e0b; color: #000; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 700; }
-    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 14px; border: 1px solid #334155; }
-    .title { font-size: 0.95rem; font-weight: 700; margin: 0; color: #38bdf8; }
-    .l-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-l { display: grid; grid-template-columns: 1fr 1.45fr; gap: 8px; }
-    .full { grid-column: 1 / -1; }
-    label { display: block; font-size: 0.78rem; color: var(--mut); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; background: #0f172a; border: 1px solid #475569; color: var(--txt);
-      padding: 10px; border-radius: 8px; font-size: 0.9rem;
-    }
-    input:focus, select:focus, textarea:focus { outline: 2px solid #38bdf8; border-color: transparent; }
-    .pill { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-    .st-0 { background: rgba(220,38,38,.2); color: #fca5a5; border: 1px solid var(--err); }
-    .st-1 { background: rgba(217,119,6,.2); color: #fcd34d; border: 1px solid var(--warn); }
-    .st-2 { background: rgba(22,163,74,.2); color: #86efac; border: 1px solid var(--ok); }
-    .btns { display: flex; gap: 8px; margin: 12px 0 10px; }
-    .btn-c {
-      flex: 1; background: var(--pri); color: #fff; padding: 11px 8px; border-radius: 8px;
-      font-weight: 700; font-size: 0.85rem; text-align: center; cursor: pointer; margin: 0; user-select: none;
-    }
-    .btn-e { background: var(--card2); }
-    .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .th { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid #475569; aspect-ratio: 4/3; }
-    .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .th span { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,.75); font-size: 0.65rem; padding: 2px; text-align: center; }
-    .del {
-      position: absolute; top: 4px; right: 4px; background: rgba(220,38,38,.9); color: #fff;
-      border: none; border-radius: 50%; width: 22px; height: 22px; font-weight: 700; cursor: pointer;
-    }
-    .foot {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #020617; border-top: 1px solid #1e293b;
-      padding: 10px 14px; display: flex; gap: 10px; justify-content: center; z-index: 30;
-    }
-    .foot button { flex: 1; max-width: 340px; padding: 13px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.9rem; color: #fff; cursor: pointer; }
-    .b-pdf { background: var(--pri); }
-    .b-wa { background: var(--wa); }
-    #load { position: fixed; inset: 0; background: rgba(2,6,23,.85); display: none; justify-content: center; align-items: center; z-index: 50; }
+    :root{--bg:#0f172a;--card:#1e293b;--card2:#334155;--txt:#f8fafc;--mut:#94a3b8;--pri:#0284c7;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--wa:#15803d}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--txt);padding-bottom:100px}
+    header{position:sticky;top:0;z-index:20;background:#020617;padding:14px 16px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center}
+    header h1{margin:0;font-size:1.05rem}
+    .badge{font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px}
+    .on{background:rgba(22,163,74,.2);color:#4ade80;border:1px solid var(--ok)}
+    .off{background:rgba(220,38,38,.2);color:#f87171;border:1px solid var(--err)}
+    .wrap{max-width:720px;margin:0 auto;padding:14px}
+    .sync{background:#78350f;border:1px solid #f59e0b;color:#fef3c7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;font-size:.85rem}
+    .sync button{background:#f59e0b;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700}
+    .card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:14px;border:1px solid #334155}
+    .title{font-size:.95rem;font-weight:700;margin:0;color:#38bdf8}
+    .l-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .full{grid-column:1/-1;margin-top:8px}
+    label{display:block;font-size:.78rem;color:var(--mut);margin-bottom:4px}
+    input,select,textarea{width:100%;background:#0f172a;border:1px solid #475569;color:var(--txt);padding:10px;border-radius:8px;font-size:.9rem}
+    input:focus,select:focus,textarea:focus{outline:2px solid #38bdf8;border-color:transparent}
+    .pill{font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px}
+    .st-0{background:rgba(220,38,38,.2);color:#fca5a5;border:1px solid var(--err)}
+    .st-1{background:rgba(217,119,6,.2);color:#fcd34d;border:1px solid var(--warn)}
+    .st-2{background:rgba(22,163,74,.2);color:#86efac;border:1px solid var(--ok)}
+    .btns{display:flex;gap:8px;margin:12px 0 10px}
+    .btn-c{flex:1;background:var(--pri);color:#fff;padding:11px 8px;border-radius:8px;font-weight:700;font-size:.85rem;text-align:center;cursor:pointer;margin:0;user-select:none}
+    .btn-e{background:var(--card2)}
+    .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+    .th{position:relative;border-radius:8px;overflow:hidden;border:1px solid #475569;aspect-ratio:4/3}
+    .th img{width:100%;height:100%;object-fit:cover;display:block}
+    .th span{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.75);font-size:.65rem;padding:2px;text-align:center}
+    .del{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.9);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-weight:700;cursor:pointer}
+    .foot{position:fixed;bottom:0;left:0;right:0;background:#020617;border-top:1px solid #1e293b;padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:30}
+    .foot button{flex:1;max-width:340px;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:.9rem;color:#fff;cursor:pointer}
+    .b-pdf{background:var(--pri)}
+    .b-wa{background:var(--wa)}
+    #load{position:fixed;inset:0;background:rgba(2,6,23,.85);display:none;justify-content:center;align-items:center;z-index:50}
   </style>
 </head>
 <body>
-
 <header>
-  <h1>Registro Fotográfico Planta</h1>
+  <h1>Reporte Mascota</h1>
   <span id="net" class="badge on">● En línea</span>
 </header>
-
 <div class="wrap">
-  <div id="syncBar" class="sync">
-    <span id="syncTxt">0 reportes en cola</span>
-    <button onclick="syncCola()">Sincronizar</button>
-  </div>
-
+  <div id="syncBar" class="sync"><span id="syncTxt">0 reportes en cola</span><button onclick="syncCola()">Sincronizar</button></div>
   <div class="card">
     <p class="title" style="margin-bottom:12px;">1. Datos Generales del Turno</p>
     <div class="grid">
-      <div>
-        <label>Fecha *</label>
-        <input type="date" id="fecha" />
-      </div>
-      <div>
-        <label>Turno *</label>
+      <div><label>Fecha *</label><input type="date" id="fecha" /></div>
+      <div><label>Vencimiento (13 meses) *</label><input type="date" id="fechaVenc" /></div>
+      <div><label>Turno *</label>
         <select id="turno">
           <option value="">Seleccionar...</option>
-          <option value="Turno 1 (Mañana)">Turno 1 (Mañana)</option>
-          <option value="Turno 2 (Tarde)">Turno 2 (Tarde)</option>
-          <option value="Turno 3 (Noche)">Turno 3 (Noche)</option>
+          <option value="6-18">6-18</option>
+          <option value="18-6">18-6</option>
         </select>
       </div>
-      <div class="full">
-        <label>Nombre del Analista *</label>
-        <input type="text" id="analista" placeholder="Ej. Carlos Mendoza" />
-      </div>
+      <div><label>Nombre del Analista *</label><input type="text" id="analista" placeholder="Ej. Carlos Mendoza" /></div>
     </div>
   </div>
-
-  <div id="lineas"></div>
+  <div id="maquinas"></div>
 </div>
-
 <input type="file" id="camIn" accept="image/*" capture="environment" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;" />
-
 <div class="foot">
   <button class="b-wa" onclick="genWA()">📲 Imágenes WhatsApp</button>
   <button class="b-pdf" onclick="genPDF()">📄 PDF + Nube</button>
 </div>
-
 <div id="load"><p id="loadTxt" style="font-weight:700;">Procesando reporte...</p></div>
-
 <script>
-const CONFIG = {
-  URL: 'https://script.google.com/macros/s/AKfycbzkLuLo3crgOr6hqTsM8A9UxW8BAawLTd3nqKPt93pRnub55r-GpWOTOxCI3cjG_ZDKTw/exec',
-  MIN: 3,
-  LINEAS: [
-    {
-      id: 'l1',
-      nombre: 'Línea 1',
-      materiales: [
-        'M028 - SUPER CAN CACHORRO 18KGX1UN',
-        'M029 - CHAMPS PERRO CARNE TACO 20KGX1UN',
-        'M033 - SUPER CAN CARNE HUESO 18KILOS',
-        'M034 - SUPER CAN POLLO 18KILOS',
-        'M035 - DOGOURMET CARNE PARRILLA EXTRA 20KGX1UN',
-        'M324 - DOGOURMET CARNE A LA PARRILLA 18KGx1UN',
-        'M327 - DOGOURMET POLLO A LA BRASA 18KGx1UN',
-        'M329 - DOGOURMET CACHORROS 18KGx1UN',
-        'M351 - DOGOURMET ASADO NEGRO 18KGx1UN',
-        'M378 - DOGOURMET PARRILLA MIXTA 18KGx1UN',
-        'M802 - SUPER CAN CARNE HUESO 10KGx1UN',
-        'M803 - DOGOURMET CACHORROS 10KGx1UN',
-        'M806 - DOGOURMET CARNE A LA PARRILLA 10KGx1UN'
-      ]
-    },
-    {
-      id: 'l2',
-      nombre: 'Línea 2',
-      materiales: [
-        'M007 - SUPER CAN CACHORRO 2KGX6UN',
-        'M036 - DOGOURMET CARNE PARRILLA EXTRA 2,2KGX5UN',
-        'M326 - DOGOURMET CARNE A LA PARRILLA 2KGx6UN',
-        'M330 - DOGOURMET CACHORROS 2KGx6UN',
-        'M338 - DOGOURMET CARNE A LA PARRILLA 4KGx5UN',
-        'M339 - DOGOURMET POLLO A LA BRASA 4KGx5UN',
-        'M340 - SUPER CAN CARNE HUESO 4KGx5UN',
-        'M347 - DOGOURMET CARNE A LA PARRILLA 1KGx10UN',
-        'M352 - DOGOURMET ASADO NEGRO 4KGx5UN',
-        'M379 - DOGOURMET PARRILLA MIXTA 4KGX5UN',
-        'M380 - SUPER CAN CACHORROS 4 KGX5UN',
-        'M800 - SUPER CAN CARNE HUESO 2KGX6UN'
-      ]
-    },
-    {
-      id: 'l3',
-      nombre: 'Línea 3',
-      materiales: [
-        'M802 - SUPER CAN CARNE HUESO 10KGx1UN',
-        'M803 - DOGOURMET CACHORROS 10KGx1UN',
-        'M806 - DOGOURMET CARNE A LA PARRILLA 10KGx1UN',
-        'M028 - SUPER CAN CACHORRO 18KGX1UN',
-        'M029 - CHAMPS PERRO CARNE TACO 20KGX1UN',
-        'M033 - SUPER CAN CARNE HUESO 18KILOS',
-        'M034 - SUPER CAN POLLO 18KILOS',
-        'M035 - DOGOURMET CARNE PARRILLA EXTRA 20KGX1UN',
-        'M324 - DOGOURMET CARNE A LA PARRILLA 18KGx1UN',
-        'M327 - DOGOURMET POLLO A LA BRASA 18KGx1UN',
-        'M329 - DOGOURMET CACHORROS 18KGx1UN',
-        'M351 - DOGOURMET ASADO NEGRO 18KGx1UN',
-        'M378 - DOGOURMET PARRILLA MIXTA 18KGx1UN'
-      ]
-    }
+const M13=[
+  'M028 - SUPER CAN CACHORRO 18KGX1UN','M029 - CHAMPS PERRO CARNE TACO 20KGX1UN',
+  'M033 - SUPER CAN CARNE HUESO 18KILOS','M034 - SUPER CAN POLLO 18KILOS',
+  'M035 - DOGOURMET CARNE PARRILLA EXTRA 20KGX1UN','M324 - DOGOURMET CARNE A LA PARRILLA 18KGx1UN',
+  'M327 - DOGOURMET POLLO A LA BRASA 18KGx1UN','M329 - DOGOURMET CACHORROS 18KGx1UN',
+  'M351 - DOGOURMET ASADO NEGRO 18KGx1UN','M378 - DOGOURMET PARRILLA MIXTA 18KGx1UN',
+  'M802 - SUPER CAN CARNE HUESO 10KGx1UN','M803 - DOGOURMET CACHORROS 10KGx1UN',
+  'M806 - DOGOURMET CARNE A LA PARRILLA 10KGx1UN'
+];
+const M2=[
+  'M007 - SUPER CAN CACHORRO 2KGX6UN','M036 - DOGOURMET CARNE PARRILLA EXTRA 2,2KGX5UN',
+  'M326 - DOGOURMET CARNE A LA PARRILLA 2KGx6UN','M330 - DOGOURMET CACHORROS 2KGx6UN',
+  'M338 - DOGOURMET CARNE A LA PARRILLA 4KGx5UN','M339 - DOGOURMET POLLO A LA BRASA 4KGx5UN',
+  'M340 - SUPER CAN CARNE HUESO 4KGx5UN','M347 - DOGOURMET CARNE A LA PARRILLA 1KGx10UN',
+  'M352 - DOGOURMET ASADO NEGRO 4KGx5UN','M379 - DOGOURMET PARRILLA MIXTA 4KGX5UN',
+  'M380 - SUPER CAN CACHORROS 4 KGX5UN','M800 - SUPER CAN CARNE HUESO 2KGX6UN'
+];
+const CONFIG={
+  URL:'https://script.google.com/macros/s/AKfycbzkLuLo3crgOr6hqTsM8A9UxW8BAawLTd3nqKPt93pRnub55r-GpWOTOxCI3cjG_ZDKTw/exec',
+  MIN:3,
+  MAQUINAS:[
+    {id:'m1',nombre:'Máquina 1',materiales:M13},
+    {id:'m2',nombre:'Máquina 2',materiales:M2},
+    {id:'m3',nombre:'Máquina 3',materiales:M13}
   ]
 };
+function calcVenc(f){
+  if(!f)return'';
+  const[y,m,d]=f.split('-').map(Number);
+  const dt=new Date(y,m-1+13,d);
+  if(dt.getMonth()!==(m-1+13)%12)dt.setDate(0);
+  return`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+let db,cap=null;
+const hoy=new Date().toISOString().split('T')[0];
+let state={fecha:hoy,fechaVenc:calcVenc(hoy),turno:'',analista:'',ofs:{},silos:{},mats:{},obs:{},fotos:{}};
 
-let db, cap = null;
-let state = { fecha: new Date().toISOString().split('T')[0], turno: '', analista: '', ofs: {}, mats: {}, obs: {}, fotos: {} };
-
-function initDB() {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open('PlantaDB', 1);
-    r.onupgradeneeded = e => {
-      const d = e.target.result;
-      if (!d.objectStoreNames.contains('borrador')) d.createObjectStore('borrador', { keyPath: 'k' });
-      if (!d.objectStoreNames.contains('cola')) d.createObjectStore('cola', { keyPath: 'id' });
+function initDB(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open('PlantaDB',1);
+    r.onupgradeneeded=e=>{
+      const d=e.target.result;
+      if(!d.objectStoreNames.contains('borrador'))d.createObjectStore('borrador',{keyPath:'k'});
+      if(!d.objectStoreNames.contains('cola'))d.createObjectStore('cola',{keyPath:'id'});
     };
-    r.onsuccess = e => { db = e.target.result; res(); };
-    r.onerror = rej;
+    r.onsuccess=e=>{db=e.target.result;res()};r.onerror=rej;
   });
 }
-
-function saveDraft() {
-  if (db) db.transaction('borrador', 'readwrite').objectStore('borrador').put({ k: 'act', d: state });
-}
-
-function loadDraft() {
-  return new Promise(res => {
-    const r = db.transaction('borrador', 'readonly').objectStore('borrador').get('act');
-    r.onsuccess = () => {
-      if (r.result?.d) state = { ...state, ...r.result.d };
-      if (!state.mats) state.mats = {};
+function saveDraft(){if(db)db.transaction('borrador','readwrite').objectStore('borrador').put({k:'act',d:state})}
+function loadDraft(){
+  return new Promise(res=>{
+    const r=db.transaction('borrador','readonly').objectStore('borrador').get('act');
+    r.onsuccess=()=>{
+      if(r.result?.d)state={...state,...r.result.d};
+      if(!state.fechaVenc)state.fechaVenc=calcVenc(state.fecha);
+      if(!state.silos)state.silos={};
+      if(!state.mats)state.mats={};
       res();
     };
   });
 }
-
-function render() {
-  document.getElementById('fecha').value = state.fecha;
-  document.getElementById('turno').value = state.turno;
-  document.getElementById('analista').value = state.analista;
-  const cont = document.getElementById('lineas');
-  cont.innerHTML = '';
-
-  CONFIG.LINEAS.forEach(l => {
-    const fs = state.fotos[l.id] || [];
-    const n = fs.length;
-    const cls = n >= CONFIG.MIN ? 'st-2' : (n > 0 ? 'st-1' : 'st-0');
-    const lbl = n >= CONFIG.MIN ? `Completa • ${n}/${CONFIG.MIN}` : (n > 0 ? `Incompleta • ${n}/${CONFIG.MIN}` : `Faltante • 0/${CONFIG.MIN}`);
-    const ths = fs.map((f, i) => `<div class="th"><img src="${f.url}"/><span>${f.tag}</span><button class="del" onclick="delFoto('${l.id}',${i})">×</button></div>`).join('');
-    const selMat = state.mats[l.id] || '';
-    const opts = ['<option value="">Seleccionar material...</option>']
-      .concat(l.materiales.map(m => `<option value="${m}" ${selMat === m ? 'selected' : ''}>${m}</option>`))
-      .join('');
-
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = `
-      <div class="l-top">
-        <p class="title">${l.nombre}</p>
-        <span class="pill ${cls}">${lbl}</span>
+function render(){
+  document.getElementById('fecha').value=state.fecha;
+  document.getElementById('fechaVenc').value=state.fechaVenc;
+  document.getElementById('turno').value=state.turno;
+  document.getElementById('analista').value=state.analista;
+  const cont=document.getElementById('maquinas');cont.innerHTML='';
+  CONFIG.MAQUINAS.forEach(m=>{
+    const fs=state.fotos[m.id]||[],n=fs.length;
+    const cls=n>=CONFIG.MIN?'st-2':(n>0?'st-1':'st-0');
+    const lbl=n>=CONFIG.MIN?`Completa • ${n}/${CONFIG.MIN}`:(n>0?`Incompleta • ${n}/${CONFIG.MIN}`:`Faltante • 0/${CONFIG.MIN}`);
+    const ths=fs.map((f,i)=>`<div class="th"><img src="${f.url}"/><span>${f.tag}</span><button class="del" onclick="delFoto('${m.id}',${i})">×</button></div>`).join('');
+    const selMat=state.mats[m.id]||'';
+    const opts=['<option value="">Seleccionar material...</option>'].concat(m.materiales.map(x=>`<option value="${x}" ${selMat===x?'selected':''}>${x}</option>`)).join('');
+    const card=document.createElement('div');card.className='card';
+    card.innerHTML=`
+      <div class="l-top"><p class="title">${m.nombre}</p><span class="pill ${cls}">${lbl}</span></div>
+      <div class="grid">
+        <div><label>OF - ${m.nombre} *</label><input type="text" placeholder="Ej. OF-045" value="${state.ofs[m.id]||''}" oninput="setOF('${m.id}',this.value)"/></div>
+        <div><label>Silo - ${m.nombre} *</label><input type="text" placeholder="Ej. Silo 3" value="${state.silos[m.id]||''}" oninput="setSilo('${m.id}',this.value)"/></div>
       </div>
-      <div class="grid-l">
-        <div>
-          <label>OF - ${l.nombre} *</label>
-          <input type="text" placeholder="Ej. OF-045" value="${state.ofs[l.id] || ''}" oninput="setOF('${l.id}',this.value)" />
-        </div>
-        <div>
-          <label>Material - ${l.nombre} *</label>
-          <select onchange="setMat('${l.id}',this.value)">${opts}</select>
-        </div>
-      </div>
+      <div class="full"><label>Material - ${m.nombre} *</label><select onchange="setMat('${m.id}',this.value)">${opts}</select></div>
       <div class="btns">
-        <label for="camIn" class="btn-c" onclick="return prepCam(event,'${l.id}',false)">📷 Foto Obligatoria (${Math.min(n,3)}/3)</label>
-        <label for="camIn" class="btn-c btn-e" onclick="return prepCam(event,'${l.id}',true)">➕ Foto Extra</label>
+        <label for="camIn" class="btn-c" onclick="return prepCam(event,'${m.id}',false)">📷 Foto Obligatoria (${Math.min(n,3)}/3)</label>
+        <label for="camIn" class="btn-c btn-e" onclick="return prepCam(event,'${m.id}',true)">➕ Foto Extra</label>
       </div>
       <div class="thumbs">${ths}</div>
-      <textarea rows="2" placeholder="Observaciones de ${l.nombre} (opcional)..." oninput="setObs('${l.id}',this.value)">${state.obs[l.id] || ''}</textarea>
-    `;
+      <textarea rows="2" placeholder="Observaciones de ${m.nombre} (opcional)..." oninput="setObs('${m.id}',this.value)">${state.obs[m.id]||''}</textarea>`;
     cont.appendChild(card);
   });
 }
+function setOF(id,v){state.ofs[id]=v;saveDraft()}
+function setSilo(id,v){state.silos[id]=v;saveDraft()}
+function setMat(id,v){state.mats[id]=v;saveDraft()}
+function setObs(id,v){state.obs[id]=v;saveDraft()}
 
-function setOF(id, v) { state.ofs[id] = v; saveDraft(); }
-function setMat(id, v) { state.mats[id] = v; saveDraft(); }
-function setObs(id, v) { state.obs[id] = v; saveDraft(); }
-
-function prepCam(e, lId, extra) {
-  if (!state.analista.trim() || !(state.ofs[lId] || '').trim() || !(state.mats[lId] || '').trim()) {
+function prepCam(e,mId,extra){
+  if(!state.analista.trim()||!(state.ofs[mId]||'').trim()||!(state.silos[mId]||'').trim()||!(state.mats[mId]||'').trim()){
     e.preventDefault();
-    alert('Ingresa primero el Analista, la OF y el Material de esta línea para sellar la foto.');
+    alert('Ingresa primero Analista, OF, Silo y Material de esta máquina para sellar la foto.');
     return false;
   }
-  cap = { lId, extra };
-  document.getElementById('camIn').value = '';
-  return true;
+  cap={mId,extra};document.getElementById('camIn').value='';return true;
 }
-
-document.getElementById('camIn').addEventListener('change', e => {
-  const file = e.target.files[0];
-  if (!file || !cap) return;
-  const { lId, extra } = cap;
-  const l = CONFIG.LINEAS.find(x => x.id === lId);
-  const list = state.fotos[lId] || [];
-  const num = list.length + 1;
-  const tag = (extra || num > 3) ? `Extra #${num - 3 > 0 ? num - 3 : 1}` : `Muestra ${num}/3`;
-
-  const rd = new FileReader();
-  rd.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      const sc = Math.min(1, 1200 / img.width);
-      const w = Math.round(img.width * sc), h = Math.round(img.height * sc);
-      const cv = document.createElement('canvas');
-      cv.width = w; cv.height = h;
-      const cx = cv.getContext('2d');
-      cx.drawImage(img, 0, 0, w, h);
-
-      const now = new Date();
-      const fh = `${now.toLocaleDateString('es-VE')} ${now.toLocaleTimeString('es-VE')}`;
-      const bh = Math.max(84, Math.round(h * 0.145));
-      cx.fillStyle = 'rgba(0,0,0,0.82)';
-      cx.fillRect(0, h - bh, w, bh);
-      const fs = Math.max(14, Math.round(w * 0.02));
-      cx.fillStyle = '#fff'; cx.font = `bold ${fs}px sans-serif`;
-      cx.fillText(`${l.nombre} | ${tag} | OF: ${state.ofs[lId]}`, 16, h - bh + fs + 5);
-      cx.fillStyle = '#fde047'; cx.font = `bold ${Math.round(fs * 0.9)}px sans-serif`;
-      cx.fillText(`Mat: ${state.mats[lId]}`, 16, h - bh + fs * 2 + 11);
-      cx.fillStyle = '#38bdf8'; cx.font = `${Math.round(fs * 0.88)}px sans-serif`;
-      cx.fillText(`Fecha/Hora: ${fh} | Analista: ${state.analista}`, 16, h - 10);
-
-      if (!state.fotos[lId]) state.fotos[lId] = [];
-      state.fotos[lId].push({ tag, url: cv.toDataURL('image/jpeg', 0.8), fh });
-      saveDraft(); render();
-    };
-    img.src = ev.target.result;
-  };
-  rd.readAsDataURL(file);
+document.getElementById('camIn').addEventListener('change',e=>{
+  const file=e.target.files[0];if(!file||!cap)return;
+  const{mId,extra}=cap,m=CONFIG.MAQUINAS.find(x=>x.id===mId);
+  const num=(state.fotos[mId]||[]).length+1;
+  const tag=(extra||num>3)?`Extra #${num-3>0?num-3:1}`:`Muestra ${num}/3`;
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const sc=Math.min(1,1200/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      const cx=cv.getContext('2d');cx.drawImage(img,0,0,w,h);
+      const now=new Date(),fh=`${now.toLocaleDateString('es-VE')} ${now.toLocaleTimeString('es-VE')}`;
+      const bh=Math.max(88,Math.round(h*.15)),fs=Math.max(14,Math.round(w*.019));
+      cx.fillStyle='rgba(0,0,0,.82)';cx.fillRect(0,h-bh,w,bh);
+      cx.fillStyle='#fff';cx.font=`bold ${fs}px sans-serif`;
+      cx.fillText(`${m.nombre} | ${tag} | OF: ${state.ofs[mId]} | Silo: ${state.silos[mId]}`,16,h-bh+fs+5);
+      cx.fillStyle='#fde047';cx.font=`bold ${Math.round(fs*.9)}px sans-serif`;
+      cx.fillText(`Mat: ${state.mats[mId]}`,16,h-bh+fs*2+11);
+      cx.fillStyle='#38bdf8';cx.font=`${Math.round(fs*.88)}px sans-serif`;
+      cx.fillText(`Fecha: ${fh} | Vence: ${state.fechaVenc} | Analista: ${state.analista}`,16,h-10);
+      if(!state.fotos[mId])state.fotos[mId]=[];
+      state.fotos[mId].push({tag,url:cv.toDataURL('image/jpeg',.8),fh});
+      saveDraft();render();
+    };img.src=ev.target.result;
+  };rd.readAsDataURL(file);
 });
-
-function delFoto(lId, i) {
-  if (!confirm('¿Eliminar esta foto?')) return;
-  state.fotos[lId].splice(i, 1);
-  state.fotos[lId].forEach((f, idx) => f.tag = idx < 3 ? `Muestra ${idx + 1}/3` : `Extra #${idx - 2}`);
-  saveDraft(); render();
+function delFoto(mId,i){
+  if(!confirm('¿Eliminar esta foto?'))return;
+  state.fotos[mId].splice(i,1);
+  state.fotos[mId].forEach((f,idx)=>f.tag=idx<3?`Muestra ${idx+1}/3`:`Extra #${idx-2}`);
+  saveDraft();render();
 }
-
-function validar() {
-  const err = [];
-  if (!state.fecha) err.push('- Falta la Fecha.');
-  if (!state.turno) err.push('- Falta el Turno.');
-  if (!state.analista.trim()) err.push('- Falta el nombre del Analista.');
-  CONFIG.LINEAS.forEach(l => {
-    if (!(state.ofs[l.id] || '').trim()) err.push(`- Falta la OF en ${l.nombre}.`);
-    if (!(state.mats[l.id] || '').trim()) err.push(`- Falta el Material en ${l.nombre}.`);
-    const c = (state.fotos[l.id] || []).length;
-    if (c < CONFIG.MIN) err.push(`- ${l.nombre}: tiene ${c}/${CONFIG.MIN} fotos.`);
+function validar(){
+  const err=[];
+  if(!state.fecha)err.push('- Falta la Fecha.');
+  if(!state.fechaVenc)err.push('- Falta la Fecha de Vencimiento.');
+  if(!state.turno)err.push('- Falta el Turno.');
+  if(!state.analista.trim())err.push('- Falta el nombre del Analista.');
+  CONFIG.MAQUINAS.forEach(m=>{
+    if(!(state.ofs[m.id]||'').trim())err.push(`- Falta la OF en ${m.nombre}.`);
+    if(!(state.silos[m.id]||'').trim())err.push(`- Falta el Silo en ${m.nombre}.`);
+    if(!(state.mats[m.id]||'').trim())err.push(`- Falta el Material en ${m.nombre}.`);
+    const c=(state.fotos[m.id]||[]).length;
+    if(c<CONFIG.MIN)err.push(`- ${m.nombre}: tiene ${c}/${CONFIG.MIN} fotos.`);
   });
-  if (err.length) { alert('Corrige lo siguiente:\n\n' + err.join('\n')); return false; }
+  if(err.length){alert('Corrige lo siguiente:\n\n'+err.join('\n'));return false}
   return true;
 }
+const loadImg=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
 
-const loadImg = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
-
-async function genPDF() {
-  if (!validar()) return;
-  const ld = document.getElementById('load');
-  document.getElementById('loadTxt').textContent = 'Generando PDF y respaldo...';
-  ld.style.display = 'flex';
-  try {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF('p', 'mm', 'a4');
-    doc.setFillColor(15, 23, 42); doc.rect(10, 10, 190, 24, 'F');
-    doc.setTextColor(255, 255, 255); doc.setFontSize(14); doc.setFont(undefined, 'bold');
-    doc.text('REPORTE TÉCNICO FOTOGRÁFICO DE PLANTA', 15, 20);
-    doc.setFontSize(9.5); doc.setFont(undefined, 'normal');
-    doc.text(`Fecha: ${state.fecha}  |  Turno: ${state.turno}  |  Analista: ${state.analista}`, 15, 28);
-
-    let y = 42, tot = 0, ofsArr = [], obsArr = [];
-    for (const l of CONFIG.LINEAS) {
-      const ofv = state.ofs[l.id];
-      const matv = state.mats[l.id];
-      const fs = state.fotos[l.id] || [];
-      const ob = (state.obs[l.id] || '').trim() || 'Sin observaciones';
-      ofsArr.push(`${l.nombre}: ${ofv} [${matv}]`);
-      tot += fs.length;
-      if ((state.obs[l.id] || '').trim()) obsArr.push(`${l.nombre}: ${ob}`);
-
-      if (y > 230) { doc.addPage(); y = 16; }
-      doc.setFillColor(226, 232, 240); doc.rect(10, y, 190, 12, 'F');
-      doc.setTextColor(15, 23, 42); doc.setFontSize(10.5); doc.setFont(undefined, 'bold');
-      doc.text(`${l.nombre.toUpperCase()} — OF: ${ofv} (${fs.length} fotos)`, 14, y + 5);
-      doc.setFontSize(8.5); doc.setTextColor(2, 132, 199);
-      doc.text(`Material: ${matv}`, 14, y + 10); y += 16;
-
-      doc.setFontSize(8.5); doc.setFont(undefined, 'normal'); doc.setTextColor(71, 85, 105);
-      const lines = doc.splitTextToSize(`Obs: ${ob}`, 185);
-      doc.text(lines, 12, y); y += lines.length * 4 + 3;
-
-      for (let i = 0; i < fs.length; i++) {
-        const col = i % 3;
-        if (col === 0 && i > 0) y += 46;
-        if (y > 245) { doc.addPage(); y = 16; }
-        doc.addImage(fs[i].url, 'JPEG', 12 + col * 63, y, 60, 43);
+async function genPDF(){
+  if(!validar())return;
+  const ld=document.getElementById('load');
+  document.getElementById('loadTxt').textContent='Generando PDF y respaldo...';ld.style.display='flex';
+  try{
+    const{jsPDF}=window.jspdf,doc=new jsPDF('p','mm','a4');
+    doc.setFillColor(15,23,42);doc.rect(10,10,190,24,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(14);doc.setFont(undefined,'bold');
+    doc.text('REPORTE MASCOTA',15,20);
+    doc.setFontSize(9);doc.setFont(undefined,'normal');
+    doc.text(`Fecha: ${state.fecha}  |  Vence: ${state.fechaVenc}  |  Turno: ${state.turno}  |  Analista: ${state.analista}`,15,28);
+    let y=42,tot=0,ofsArr=[],obsArr=[];
+    for(const m of CONFIG.MAQUINAS){
+      const ofv=state.ofs[m.id],silov=state.silos[m.id],matv=state.mats[m.id],fs=state.fotos[m.id]||[];
+      const ob=(state.obs[m.id]||'').trim()||'Sin observaciones';
+      ofsArr.push(`${m.nombre}: OF ${ofv} | Silo ${silov} [${matv}]`);tot+=fs.length;
+      if((state.obs[m.id]||'').trim())obsArr.push(`${m.nombre}: ${ob}`);
+      if(y>230){doc.addPage();y=16}
+      doc.setFillColor(226,232,240);doc.rect(10,y,190,12,'F');
+      doc.setTextColor(15,23,42);doc.setFontSize(10.5);doc.setFont(undefined,'bold');
+      doc.text(`${m.nombre.toUpperCase()} — OF: ${ofv}  |  Silo: ${silov}  (${fs.length} fotos)`,14,y+5);
+      doc.setFontSize(8.5);doc.setTextColor(2,132,199);
+      doc.text(`Material: ${matv}`,14,y+10);y+=16;
+      doc.setFontSize(8.5);doc.setFont(undefined,'normal');doc.setTextColor(71,85,105);
+      const lines=doc.splitTextToSize(`Obs: ${ob}`,185);
+      doc.text(lines,12,y);y+=lines.length*4+3;
+      for(let i=0;i<fs.length;i++){
+        const col=i%3;if(col===0&&i>0)y+=46;
+        if(y>245){doc.addPage();y=16}
+        doc.addImage(fs[i].url,'JPEG',12+col*63,y,60,43);
       }
-      y += 50;
+      y+=50;
     }
-
-    const fileName = `Reporte_${state.fecha}_${state.turno.replace(/\s+/g,'')}_${state.analista.replace(/\s+/g,'_')}.pdf`;
+    const fileName=`ReporteMascota_${state.fecha}_${state.turno}_${state.analista.replace(/\s+/g,'_')}.pdf`;
     doc.save(fileName);
-
-    const payload = {
-      id: 'rep_' + Date.now(), fileName, pdfBase64: doc.output('datauristring').split(',')[1],
-      fecha: state.fecha, turno: state.turno, analista: state.analista,
-      opsResumen: ofsArr.join(' | '), totalFotos: tot, observacionesResumen: obsArr.join(' ; ') || 'Sin novedades'
-    };
-    await addCola(payload);
-    state.ofs = {}; state.mats = {}; state.obs = {}; state.fotos = {};
-    saveDraft(); render();
-    await syncCola();
-  } catch (e) { alert('Error: ' + e.message); }
-  finally { ld.style.display = 'none'; }
+    await addCola({
+      id:'rep_'+Date.now(),fileName,pdfBase64:doc.output('datauristring').split(',')[1],
+      fecha:state.fecha,turno:`${state.turno} (Vence: ${state.fechaVenc})`,analista:state.analista,
+      opsResumen:ofsArr.join(' | '),totalFotos:tot,observacionesResumen:obsArr.join(' ; ')||'Sin novedades'
+    });
+    state.ofs={};state.silos={};state.mats={};state.obs={};state.fotos={};
+    saveDraft();render();await syncCola();
+  }catch(e){alert('Error: '+e.message)}finally{ld.style.display='none'}
 }
 
-async function genWA() {
-  if (!validar()) return;
-  const ld = document.getElementById('load');
-  document.getElementById('loadTxt').textContent = 'Generando imágenes WhatsApp...';
-  ld.style.display = 'flex';
-  try {
-    const files = [];
-    for (const l of CONFIG.LINEAS) {
-      const fs = state.fotos[l.id] || [];
-      const H = 250 + Math.ceil(fs.length / 3) * 265;
-      const cv = document.createElement('canvas'); cv.width = 1080; cv.height = H;
-      const cx = cv.getContext('2d');
-      cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1080, H);
-      cx.fillStyle = '#0f172a'; cx.fillRect(0, 0, 1080, 175);
-      cx.fillStyle = '#38bdf8'; cx.font = 'bold 34px sans-serif';
-      cx.fillText(`${l.nombre.toUpperCase()} — OF: ${state.ofs[l.id]}`, 36, 52);
-      cx.fillStyle = '#fde047'; cx.font = 'bold 24px sans-serif';
-      cx.fillText(`Material: ${state.mats[l.id]}`, 36, 98);
-      cx.fillStyle = '#f8fafc'; cx.font = '22px sans-serif';
-      cx.fillText(`Fecha: ${state.fecha} | ${state.turno} | Analista: ${state.analista}`, 36, 144);
-
-      cx.fillStyle = '#475569'; cx.font = '24px sans-serif';
-      cx.fillText(`Obs: ${((state.obs[l.id] || '').trim() || 'Sin observaciones').substring(0, 85)}`, 36, 215);
-
-      let y = 240;
-      for (let i = 0; i < fs.length; i++) {
-        const col = i % 3; if (col === 0 && i > 0) y += 260;
-        const img = await loadImg(fs[i].url);
-        cx.drawImage(img, 36 + col * 342, y, 324, 243);
+async function genWA(){
+  if(!validar())return;
+  const ld=document.getElementById('load');
+  document.getElementById('loadTxt').textContent='Generando imágenes WhatsApp...';ld.style.display='flex';
+  try{
+    const files=[];
+    for(const m of CONFIG.MAQUINAS){
+      const fs=state.fotos[m.id]||[],H=250+Math.ceil(fs.length/3)*265;
+      const cv=document.createElement('canvas');cv.width=1080;cv.height=H;
+      const cx=cv.getContext('2d');
+      cx.fillStyle='#fff';cx.fillRect(0,0,1080,H);
+      cx.fillStyle='#0f172a';cx.fillRect(0,0,1080,175);
+      cx.fillStyle='#38bdf8';cx.font='bold 32px sans-serif';
+      cx.fillText(`${m.nombre.toUpperCase()} — OF: ${state.ofs[m.id]} | Silo: ${state.silos[m.id]}`,36,52);
+      cx.fillStyle='#fde047';cx.font='bold 23px sans-serif';
+      cx.fillText(`Material: ${state.mats[m.id]}`,36,98);
+      cx.fillStyle='#f8fafc';cx.font='21px sans-serif';
+      cx.fillText(`Fecha: ${state.fecha} | Vence: ${state.fechaVenc} | Turno: ${state.turno} | Analista: ${state.analista}`,36,144);
+      cx.fillStyle='#475569';cx.font='23px sans-serif';
+      cx.fillText(`Obs: ${((state.obs[m.id]||'').trim()||'Sin observaciones').substring(0,85)}`,36,215);
+      let y=240;
+      for(let i=0;i<fs.length;i++){
+        const col=i%3;if(col===0&&i>0)y+=260;
+        const img=await loadImg(fs[i].url);
+        cx.drawImage(img,36+col*342,y,324,243);
       }
-      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.88));
-      files.push(new File([blob], `${l.nombre}_OF_${state.ofs[l.id]}.jpg`, { type: 'image/jpeg' }));
+      const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88));
+      files.push(new File([blob],`${m.nombre}_OF_${state.ofs[m.id]}_Silo_${state.silos[m.id]}.jpg`,{type:'image/jpeg'}));
     }
-    if (navigator.canShare && navigator.canShare({ files })) {
-      await navigator.share({ title: `Reporte ${state.fecha}`, files });
-    } else {
-      files.forEach(f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); });
+    if(navigator.canShare&&navigator.canShare({files})){
+      await navigator.share({title:`Reporte Mascota ${state.fecha}`,files});
+    }else{
+      files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()});
       alert('Imágenes descargadas en tu galería.');
     }
-  } finally { ld.style.display = 'none'; }
+  }finally{ld.style.display='none'}
 }
 
-const addCola = p => new Promise(r => { const tx = db.transaction('cola', 'readwrite'); tx.objectStore('cola').put(p); tx.oncomplete = () => { updBanner(); r(); }; });
-const getCola = () => new Promise(r => { const q = db.transaction('cola', 'readonly').objectStore('cola').getAll(); q.onsuccess = () => r(q.result || []); });
-const delCola = id => new Promise(r => { const tx = db.transaction('cola', 'readwrite'); tx.objectStore('cola').delete(id); tx.oncomplete = r; });
+const addCola=p=>new Promise(r=>{const tx=db.transaction('cola','readwrite');tx.objectStore('cola').put(p);tx.oncomplete=()=>{updBanner();r()}});
+const getCola=()=>new Promise(r=>{const q=db.transaction('cola','readonly').objectStore('cola').getAll();q.onsuccess=()=>r(q.result||[])});
+const delCola=id=>new Promise(r=>{const tx=db.transaction('cola','readwrite');tx.objectStore('cola').delete(id);tx.oncomplete=r});
 
-async function updBanner() {
-  const p = await getCola();
-  const b = document.getElementById('syncBar');
-  b.style.display = p.length ? 'flex' : 'none';
-  if (p.length) document.getElementById('syncTxt').textContent = `${p.length} reporte(s) en cola sin subir`;
+async function updBanner(){
+  const p=await getCola(),b=document.getElementById('syncBar');
+  b.style.display=p.length?'flex':'none';
+  if(p.length)document.getElementById('syncTxt').textContent=`${p.length} reporte(s) en cola sin subir`;
 }
-
-async function syncCola() {
-  await updBanner();
-  if (!navigator.onLine) return;
-  for (const item of await getCola()) {
-    try {
-      const r = await fetch(CONFIG.URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(item) });
-      const j = await r.json();
-      if (j.status === 'ok') await delCola(item.id);
-    } catch (e) {}
+async function syncCola(){
+  await updBanner();if(!navigator.onLine)return;
+  for(const item of await getCola()){
+    try{
+      const r=await fetch(CONFIG.URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item)});
+      const j=await r.json();if(j.status==='ok')await delCola(item.id);
+    }catch(e){}
   }
   await updBanner();
 }
-
-function updNet() {
-  const el = document.getElementById('net');
-  if (navigator.onLine) { el.textContent = '● En línea'; el.className = 'badge on'; syncCola(); }
-  else { el.textContent = '● Sin señal (Offline)'; el.className = 'badge off'; }
+function updNet(){
+  const el=document.getElementById('net');
+  if(navigator.onLine){el.textContent='● En línea';el.className='badge on';syncCola()}
+  else{el.textContent='● Sin señal (Offline)';el.className='badge off'}
 }
+window.addEventListener('online',updNet);window.addEventListener('offline',updNet);
+document.getElementById('fecha').addEventListener('change',e=>{
+  state.fecha=e.target.value;state.fechaVenc=calcVenc(state.fecha);
+  document.getElementById('fechaVenc').value=state.fechaVenc;saveDraft();
+});
+document.getElementById('fechaVenc').addEventListener('change',e=>{state.fechaVenc=e.target.value;saveDraft()});
+document.getElementById('turno').addEventListener('change',e=>{state.turno=e.target.value;saveDraft()});
+document.getElementById('analista').addEventListener('input',e=>{state.analista=e.target.value;saveDraft()});
 
-window.addEventListener('online', updNet);
-window.addEventListener('offline', updNet);
-document.getElementById('fecha').addEventListener('change', e => { state.fecha = e.target.value; saveDraft(); });
-document.getElementById('turno').addEventListener('change', e => { state.turno = e.target.value; saveDraft(); });
-document.getElementById('analista').addEventListener('input', e => { state.analista = e.target.value; saveDraft(); });
-
-(async () => {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
-  await initDB(); await loadDraft(); render(); updNet();
+(async()=>{
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
+  await initDB();await loadDraft();render();updNet();
 })();
 </script>
 </body>
