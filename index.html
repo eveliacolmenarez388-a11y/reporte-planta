@@ -516,3 +516,209 @@
       const payload = {
         id: 'rep_' + Date.now(),
   
+        fileName,
+        pdfBase64,
+        fecha: state.fecha,
+        turno: state.turno,
+        analista: state.analista,
+        opsResumen: ofsResumenArr.join(' | '),
+        totalFotos,
+        observacionesResumen: obsResumenArr.join(' ; ') || 'Sin novedades'
+      };
+
+      await encolarReporte(payload);
+
+      state.ofs = {};
+      state.observaciones = {};
+      state.fotos = {};
+      guardarBorrador();
+      renderUI();
+
+      await procesarCola();
+    } catch (err) {
+      alert('Error generando PDF: ' + err.message);
+    } finally {
+      loader.style.display = 'none';
+    }
+  }
+
+  // =========================================================================
+  // GENERACIÓN DE IMÁGENES POR LÍNEA PARA WHATSAPP (WEB SHARE API)
+  // =========================================================================
+  async function generarImagenesWhatsApp() {
+    if (!validarReporte()) return;
+
+    const loader = document.getElementById('loader');
+    document.getElementById('loaderMsg').textContent = 'Generando imágenes por línea...';
+    loader.style.display = 'flex';
+
+    try {
+      const files = [];
+
+      for (const linea of CONFIG_PLANTA.LINEAS) {
+        const W = 1080;
+        let totalH = 190;
+        linea.maquinas.forEach(m => {
+          const filas = Math.ceil((state.fotos[m.id] || []).length / 3);
+          totalH += 110 + filas * 265;
+        });
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = totalH;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, totalH);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, W, 150);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 36px sans-serif';
+        ctx.fillText(`${linea.nombre.toUpperCase()} — OF: ${state.ofs[linea.id]}`, 36, 58);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '24px sans-serif';
+        ctx.fillText(`Fecha: ${state.fecha}  |  ${state.turno}  |  Analista: ${state.analista}`, 36, 112);
+
+        let y = 185;
+        for (const maq of linea.maquinas) {
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 30px sans-serif';
+          ctx.fillText(maq.nombre, 36, y);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '22px sans-serif';
+          const obs = state.observaciones[maq.id]?.trim() || 'Sin observaciones';
+          ctx.fillText(`Obs: ${obs.substring(0, 85)}`, 36, y + 36);
+          y += 58;
+
+          const fotos = state.fotos[maq.id] || [];
+          for (let i = 0; i < fotos.length; i++) {
+            const col = i % 3;
+            if (col === 0 && i > 0) y += 260;
+            const img = await cargarImagenAsync(fotos[i].dataUrl);
+            const x = 36 + col * 342;
+            ctx.drawImage(img, x, y, 324, 243);
+          }
+          y += 290;
+        }
+
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.88));
+        files.push(new File([blob], `${linea.nombre}_OF_${state.ofs[linea.id]}.jpg`, { type: 'image/jpeg' }));
+      }
+
+      if (navigator.canShare && navigator.canShare({ files })) {
+        await navigator.share({
+          title: `Reporte ${state.fecha} - ${state.turno}`,
+          text: `Reporte fotográfico - Analista: ${state.analista}`,
+          files
+        });
+      } else {
+        files.forEach(f => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(f);
+          a.download = f.name;
+          a.click();
+        });
+        alert('Imágenes descargadas en tu galería para enviar por WhatsApp.');
+      }
+    } finally {
+      loader.style.display = 'none';
+    }
+  }
+
+  // =========================================================================
+  // COLA OFFLINE Y AUTO-SINCRONIZACIÓN AL VOLVER LA SEÑAL
+  // =========================================================================
+  function encolarReporte(payload) {
+    return new Promise((resolve) => {
+      const tx = db.transaction('cola', 'readwrite');
+      tx.objectStore('cola').put(payload);
+      tx.oncomplete = () => { actualizarBannerCola(); resolve(); };
+    });
+  }
+
+  function obtenerCola() {
+    return new Promise((resolve) => {
+      const tx = db.transaction('cola', 'readonly');
+      const req = tx.objectStore('cola').getAll();
+      req.onsuccess = () => resolve(req.result || []);
+    });
+  }
+
+  function eliminarDeCola(id) {
+    return new Promise((resolve) => {
+      const tx = db.transaction('cola', 'readwrite');
+      tx.objectStore('cola').delete(id);
+      tx.oncomplete = resolve;
+    });
+  }
+
+  async function actualizarBannerCola() {
+    const pendientes = await obtenerCola();
+    const banner = document.getElementById('syncBanner');
+    if (pendientes.length > 0) {
+      banner.style.display = 'flex';
+      document.getElementById('syncText').textContent =
+        `${pendientes.length} reporte(s) en cola esperando señal para subir a Drive/Sheets`;
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  async function procesarCola() {
+    await actualizarBannerCola();
+    if (!navigator.onLine) return;
+    if (CONFIG_PLANTA.APPS_SCRIPT_URL.includes('PEGAR_AQUI')) return;
+
+    const pendientes = await obtenerCola();
+    for (const item of pendientes) {
+      try {
+        const res = await fetch(CONFIG_PLANTA.APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(item)
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          await eliminarDeCola(item.id);
+        }
+      } catch (e) {
+        console.log('Sin conexión estable aún, se reintentará automáticamente.');
+      }
+    }
+    await actualizarBannerCola();
+  }
+
+  function actualizarEstadoRed() {
+    const el = document.getElementById('netStatus');
+    if (navigator.onLine) {
+      el.textContent = '● En línea';
+      el.className = 'badge-net online';
+      procesarCola();
+    } else {
+      el.textContent = '● Sin señal (Modo Offline)';
+      el.className = 'badge-net offline';
+    }
+  }
+
+  window.addEventListener('online', actualizarEstadoRed);
+  window.addEventListener('offline', actualizarEstadoRed);
+
+  document.getElementById('fecha').addEventListener('change', (e) => { state.fecha = e.target.value; guardarBorrador(); });
+  document.getElementById('turno').addEventListener('change', (e) => { state.turno = e.target.value; guardarBorrador(); });
+  document.getElementById('analista').addEventListener('input', (e) => { state.analista = e.target.value; guardarBorrador(); });
+
+  (async function init() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+    await initDB();
+    await cargarBorrador();
+    renderUI();
+    actualizarEstadoRed();
+  })();
+</script>
+</body>
+</html>
