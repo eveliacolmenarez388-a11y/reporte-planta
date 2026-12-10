@@ -27,8 +27,8 @@
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .full{grid-column:1/-1;margin-top:10px}
     label{display:block;font-size:.78rem;color:var(--mut);margin-bottom:4px;font-weight:600}
-    input,select,textarea{width:100%;background:#180308;border:1px solid #7a1c31;color:var(--txt);padding:10px;border-radius:9px;font-size:.9rem;transition:border-color .2s}
-    input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+    input,select{width:100%;background:#180308;border:1px solid #7a1c31;color:var(--txt);padding:10px;border-radius:9px;font-size:.9rem;transition:border-color .2s}
+    input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
     .pill{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px}
     .st-0{background:rgba(220,38,38,.22);color:#fca5a5;border:1px solid var(--err)}
     .st-1{background:rgba(245,158,11,.22);color:#fde047;border:1px solid var(--warn)}
@@ -36,11 +36,14 @@
     .btns{display:flex;gap:8px;margin:12px 0 10px}
     .btn-c{flex:1;background:linear-gradient(135deg,#be123c,#881337);color:#fff;padding:11px 8px;border-radius:9px;font-weight:700;font-size:.85rem;text-align:center;cursor:pointer;margin:0;user-select:none;border:1px solid rgba(251,191,36,.35);box-shadow:0 3px 10px rgba(0,0,0,.3)}
     .btn-e{background:var(--card2);border:1px solid #7a1c31}
-    .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-    .th{position:relative;border-radius:8px;overflow:hidden;border:1px solid #881337;aspect-ratio:4/3}
-    .th img{width:100%;height:100%;object-fit:cover;display:block}
-    .th span{position:absolute;bottom:0;left:0;right:0;background:rgba(24,3,8,.82);font-size:.65rem;padding:2px;text-align:center;color:#fde68a}
-    .del{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.92);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-weight:700;cursor:pointer}
+    .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .th{display:flex;flex-direction:column;border-radius:9px;overflow:hidden;border:1px solid #881337;background:#180308}
+    .th-head{background:#2b060e;color:#fde68a;font-size:.66rem;font-weight:700;text-align:center;padding:3px 2px;border-bottom:1px solid #6e172b}
+    .th-img{position:relative;aspect-ratio:4/3;width:100%}
+    .th-img img{width:100%;height:100%;object-fit:cover;display:block}
+    .del{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.92);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-weight:700;cursor:pointer;line-height:1}
+    .th-obs{width:100%;border:none;border-top:1px solid #7a1c31;border-radius:0;background:#22040b;color:#fff;font-size:.73rem;padding:6px 4px;text-align:center}
+    .th-obs:focus{outline:1px solid var(--gold);text-align:left;background:#140206}
     .foot{position:fixed;bottom:0;left:0;right:0;background:#170206;border-top:1px solid #6e172b;padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:30}
     .foot button{flex:1;max-width:340px;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:.9rem;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
     .b-pdf{background:linear-gradient(135deg,#be123c,#881337);border:1px solid rgba(251,191,36,.4)}
@@ -114,7 +117,7 @@ function calcVenc(f){
 }
 let db,cap=null;
 const hoy=new Date().toISOString().split('T')[0];
-let state={fecha:hoy,fechaVenc:calcVenc(hoy),turno:'',analista:'',ofs:{},silos:{},mats:{},obs:{},fotos:{}};
+let state={fecha:hoy,fechaVenc:calcVenc(hoy),turno:'',analista:'',ofs:{},silos:{},mats:{},fotos:{}};
 
 function initDB(){
   return new Promise((res,rej)=>{
@@ -150,7 +153,12 @@ function render(){
     const fs=state.fotos[m.id]||[],n=fs.length;
     const cls=n>=CONFIG.MIN?'st-2':(n>0?'st-1':'st-0');
     const lbl=n>=CONFIG.MIN?`Completa • ${n}/${CONFIG.MIN}`:(n>0?`Incompleta • ${n}/${CONFIG.MIN}`:`Faltante • 0/${CONFIG.MIN}`);
-    const ths=fs.map((f,i)=>`<div class="th"><img src="${f.url}"/><span>${f.tag}</span><button class="del" onclick="delFoto('${m.id}',${i})">×</button></div>`).join('');
+    const ths=fs.map((f,i)=>`
+      <div class="th">
+        <div class="th-head">${f.tag}</div>
+        <div class="th-img"><img src="${f.url}"/><button class="del" onclick="delFoto('${m.id}',${i})">×</button></div>
+        <input type="text" class="th-obs" placeholder="Observación..." value="${(f.obs||'').replace(/"/g,'&quot;')}" oninput="setFotoObs('${m.id}',${i},this.value)"/>
+      </div>`).join('');
     const selMat=state.mats[m.id]||'';
     const opts=['<option value="">Seleccionar material...</option>'].concat(m.materiales.map(x=>`<option value="${x}" ${selMat===x?'selected':''}>${x}</option>`)).join('');
     const card=document.createElement('div');card.className='card';
@@ -165,15 +173,14 @@ function render(){
         <label for="camIn" class="btn-c" onclick="return prepCam(event,'${m.id}',false)">📷 Foto Obligatoria (${Math.min(n,3)}/3)</label>
         <label for="camIn" class="btn-c btn-e" onclick="return prepCam(event,'${m.id}',true)">➕ Foto Extra</label>
       </div>
-      <div class="thumbs">${ths}</div>
-      <textarea rows="2" placeholder="Observaciones de ${m.nombre} (opcional)..." oninput="setObs('${m.id}',this.value)">${state.obs[m.id]||''}</textarea>`;
+      <div class="thumbs">${ths}</div>`;
     cont.appendChild(card);
   });
 }
 function setOF(id,v){state.ofs[id]=v;saveDraft()}
 function setSilo(id,v){state.silos[id]=v;saveDraft()}
 function setMat(id,v){state.mats[id]=v;saveDraft()}
-function setObs(id,v){state.obs[id]=v;saveDraft()}
+function setFotoObs(mId,i,v){if(state.fotos[mId]?.[i]){state.fotos[mId][i].obs=v;saveDraft()}}
 
 function prepCam(e,mId,extra){
   if(!state.analista.trim()||!(state.ofs[mId]||'').trim()||!(state.silos[mId]||'').trim()||!(state.mats[mId]||'').trim()){
@@ -205,7 +212,7 @@ document.getElementById('camIn').addEventListener('change',e=>{
       cx.fillStyle='#fda4af';cx.font=`${Math.round(fs*.88)}px sans-serif`;
       cx.fillText(`Fecha: ${fh} | Vence: ${state.fechaVenc} | Analista: ${state.analista}`,16,h-10);
       if(!state.fotos[mId])state.fotos[mId]=[];
-      state.fotos[mId].push({tag,url:cv.toDataURL('image/jpeg',.8),fh});
+      state.fotos[mId].push({tag,url:cv.toDataURL('image/jpeg',.8),fh,obs:''});
       saveDraft();render();
     };img.src=ev.target.result;
   };rd.readAsDataURL(file);
@@ -248,24 +255,28 @@ async function genPDF(){
     let y=42,tot=0,ofsArr=[],obsArr=[];
     for(const m of CONFIG.MAQUINAS){
       const ofv=state.ofs[m.id],silov=state.silos[m.id],matv=state.mats[m.id],fs=state.fotos[m.id]||[];
-      const ob=(state.obs[m.id]||'').trim()||'Sin observaciones';
       ofsArr.push(`${m.nombre}: OF ${ofv} | Silo ${silov} [${matv}]`);tot+=fs.length;
-      if((state.obs[m.id]||'').trim())obsArr.push(`${m.nombre}: ${ob}`);
       if(y>230){doc.addPage();y=16}
       doc.setFillColor(253,242,244);doc.rect(10,y,190,12,'F');
       doc.setTextColor(76,13,27);doc.setFontSize(10.5);doc.setFont(undefined,'bold');
       doc.text(`${m.nombre.toUpperCase()} — OF: ${ofv}  |  Silo: ${silov}  (${fs.length} fotos)`,14,y+5);
       doc.setFontSize(8.5);doc.setTextColor(159,18,57);
-      doc.text(`Material: ${matv}`,14,y+10);y+=16;
-      doc.setFontSize(8.5);doc.setFont(undefined,'normal');doc.setTextColor(71,85,105);
-      const lines=doc.splitTextToSize(`Obs: ${ob}`,185);
-      doc.text(lines,12,y);y+=lines.length*4+3;
-      for(let i=0;i<fs.length;i++){
-        const col=i%3;if(col===0&&i>0)y+=46;
-        if(y>245){doc.addPage();y=16}
-        doc.addImage(fs[i].url,'JPEG',12+col*63,y,60,43);
+      doc.text(`Material: ${matv}`,14,y+10);y+=15;
+      for(let r=0;r<fs.length;r+=3){
+        if(y>235){doc.addPage();y=16}
+        let maxH=44;
+        for(let c=0;c<3&&r+c<fs.length;c++){
+          const f=fs[r+c],x=12+c*63,ob=(f.obs||'').trim();
+          if(ob)obsArr.push(`${m.nombre} (${f.tag}): ${ob}`);
+          doc.addImage(f.url,'JPEG',x,y,60,43);
+          doc.setFontSize(7.5);doc.setTextColor(60,20,30);
+          const lns=doc.splitTextToSize(`${f.tag}: ${ob||'Sin observación'}`,60);
+          doc.text(lns,x,y+46.5);
+          maxH=Math.max(maxH,46+lns.length*3.3);
+        }
+        y+=maxH+3;
       }
-      y+=50;
+      y+=4;
     }
     const fileName=`ReporteMascota_${state.fecha}_${state.turno}_${state.analista.replace(/\s+/g,'_')}.pdf`;
     doc.save(fileName);
@@ -274,7 +285,7 @@ async function genPDF(){
       fecha:state.fecha,turno:`${state.turno} (Vence: ${state.fechaVenc})`,analista:state.analista,
       opsResumen:ofsArr.join(' | '),totalFotos:tot,observacionesResumen:obsArr.join(' ; ')||'Sin novedades'
     });
-    state.ofs={};state.silos={};state.mats={};state.obs={};state.fotos={};
+    state.ofs={};state.silos={};state.mats={};state.fotos={};
     saveDraft();render();await syncCola();
   }catch(e){alert('Error: '+e.message)}finally{ld.style.display='none'}
 }
@@ -286,7 +297,7 @@ async function genWA(){
   try{
     const files=[];
     for(const m of CONFIG.MAQUINAS){
-      const fs=state.fotos[m.id]||[],H=250+Math.ceil(fs.length/3)*265;
+      const fs=state.fotos[m.id]||[],rows=Math.ceil(fs.length/3),H=195+rows*300;
       const cv=document.createElement('canvas');cv.width=1080;cv.height=H;
       const cx=cv.getContext('2d');
       cx.fillStyle='#fff';cx.fillRect(0,0,1080,H);
@@ -297,13 +308,16 @@ async function genWA(){
       cx.fillText(`Material: ${state.mats[m.id]}`,36,98);
       cx.fillStyle='#fda4af';cx.font='21px sans-serif';
       cx.fillText(`Fecha: ${state.fecha} | Vence: ${state.fechaVenc} | Turno: ${state.turno} | Analista: ${state.analista}`,36,144);
-      cx.fillStyle='#475569';cx.font='23px sans-serif';
-      cx.fillText(`Obs: ${((state.obs[m.id]||'').trim()||'Sin observaciones').substring(0,85)}`,36,215);
-      let y=240;
+      let y=195;
       for(let i=0;i<fs.length;i++){
-        const col=i%3;if(col===0&&i>0)y+=260;
-        const img=await loadImg(fs[i].url);
-        cx.drawImage(img,36+col*342,y,324,243);
+        const col=i%3;if(col===0&&i>0)y+=300;
+        const x=36+col*342,img=await loadImg(fs[i].url);
+        cx.drawImage(img,x,y,324,243);
+        cx.fillStyle='#fdf2f4';cx.fillRect(x,y+243,324,42);
+        cx.strokeStyle='#e5b8c2';cx.strokeRect(x,y+243,324,42);
+        cx.fillStyle='#4c0d1b';cx.font='bold 18px sans-serif';
+        const txt=`${fs[i].tag}: ${(fs[i].obs||'').trim()||'Sin obs.'}`;
+        cx.fillText(txt.length>34?txt.substring(0,33)+'…':txt,x+8,y+270);
       }
       const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88));
       files.push(new File([blob],`${m.nombre}_OF_${state.ofs[m.id]}_Silo_${state.silos[m.id]}.jpg`,{type:'image/jpeg'}));
