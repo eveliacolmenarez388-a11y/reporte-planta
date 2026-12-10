@@ -3,59 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#380d19" />
+  <meta name="theme-color" content="#4f1022" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.png" />
   <title>Seguimiento de Punto de Codificación</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
-    :root{--bg:#220810;--card:#471120;--card2:#5e172b;--txt:#fdf8f9;--mut:#ecc2cd;--pri:#a61c40;--gold:#f5c84c;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--wa:#15803d}
+    :root{--bg:#260711;--card:#4f1022;--card2:#69162e;--txt:#fdf8f9;--mut:#f0c4d0;--pri:#ad1a42;--gold:#f5c84c;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--wa:#15803d}
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:radial-gradient(circle at top,#3b0d1b 0%,var(--bg) 72%);color:var(--txt);padding-bottom:104px}
-    header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#380c18,#1f060d);padding:11px 16px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+    body{margin:0;background:radial-gradient(circle at top,#420c1c 0%,var(--bg) 75%);color:var(--txt);padding-bottom:104px}
+    header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#420c1c,#24060f);padding:11px 16px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
     .prog-wrap{display:flex;align-items:center;gap:8px;flex:1}
     .prog-txt{font-size:.82rem;font-weight:700;color:#fdf8f9;white-space:nowrap}
-    .prog-bar{flex:1;max-width:130px;height:8px;background:#240710;border-radius:999px;overflow:hidden;border:1px solid #7a1e37}
+    .prog-bar{flex:1;max-width:130px;height:8px;background:#260711;border-radius:999px;overflow:hidden;border:1px solid #851d3a}
     .prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,var(--gold));transition:width .25s}
     .badge{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
     .on{background:rgba(22,163,74,.22);color:#4ade80;border:1px solid var(--ok)}
     .off{background:rgba(220,38,38,.22);color:#f87171;border:1px solid var(--err)}
     .wrap{max-width:720px;margin:0 auto;padding:14px}
-    .brand-card{background:#ffffff;color:#0f294a;border-radius:14px;padding:12px 16px 12px;margin-bottom:14px;text-align:center;border-bottom:4px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-    .brand-card svg{width:230px;max-width:74%;height:auto;display:block;margin:0 auto 2px}
-    .brand-title{margin:2px 0 4px;font-size:.98rem;font-weight:800;color:#003378;line-height:1.25;letter-spacing:.2px}
+    .brand-card{background:#ffffff;color:#0f294a;border-radius:14px;padding:14px 16px 12px;margin-bottom:14px;text-align:center;border-bottom:4px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    .brand-logo{max-width:250px;width:72%;max-height:84px;object-fit:contain;display:block;margin:0 auto 6px}
+    .brand-title{margin:2px 0 4px;font-size:.98rem;font-weight:800;color:#003876;line-height:1.25;letter-spacing:.2px}
     .brand-sub{margin:0;font-size:.82rem;font-weight:700;color:#475569}
     .sync{background:#78350f;border:1px solid #f59e0b;color:#fef3c7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;font-size:.85rem}
     .sync button{background:#f59e0b;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700}
-    .card{background:linear-gradient(180deg,#4c1222 0%,#380c18 100%);border-radius:14px;padding:15px;margin-bottom:14px;border:1px solid #781d36;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    .card{background:linear-gradient(180deg,#541124 0%,#3d0b19 100%);border-radius:14px;padding:15px;margin-bottom:14px;border:1px solid #851d3a;box-shadow:0 6px 18px rgba(0,0,0,.35)}
     .title{font-size:.98rem;font-weight:700;margin:0;color:var(--gold);letter-spacing:.2px}
     .l-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(245,200,76,.22)}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .full{grid-column:1/-1;margin-top:10px}
     label{display:block;font-size:.78rem;color:var(--mut);margin-bottom:4px;font-weight:600}
-    input,select{width:100%;background:#260912;border:1px solid #7d1f39;color:var(--txt);padding:10px;border-radius:9px;font-size:.9rem;transition:border-color .2s}
+    input,select{width:100%;background:#290812;border:1px solid #8a1f3d;color:var(--txt);padding:10px;border-radius:9px;font-size:.9rem;transition:border-color .2s}
     input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
     .pill{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px}
     .st-0{background:rgba(220,38,38,.24);color:#fca5a5;border:1px solid var(--err)}
     .st-1{background:rgba(245,158,11,.24);color:#fde047;border:1px solid var(--warn)}
     .st-2{background:rgba(22,163,74,.24);color:#86efac;border:1px solid var(--ok)}
     .btns{display:flex;gap:8px;margin:12px 0 10px}
-    .btn-c{flex:1;background:linear-gradient(135deg,#ad1d43,#801330);color:#fff;padding:11px 8px;border-radius:9px;font-weight:700;font-size:.85rem;text-align:center;cursor:pointer;margin:0;user-select:none;border:1px solid rgba(245,200,76,.38);box-shadow:0 3px 10px rgba(0,0,0,.3)}
-    .btn-e{background:var(--card2);border:1px solid #85223d}
+    .btn-c{flex:1;background:linear-gradient(135deg,#b81d47,#851232);color:#fff;padding:11px 8px;border-radius:9px;font-weight:700;font-size:.85rem;text-align:center;cursor:pointer;margin:0;user-select:none;border:1px solid rgba(245,200,76,.38);box-shadow:0 3px 10px rgba(0,0,0,.3)}
+    .btn-e{background:var(--card2);border:1px solid #912242}
     .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .th{display:flex;flex-direction:column;border-radius:9px;overflow:hidden;border:1px solid #7d1f39;background:#240710}
-    .th-head{background:#360b17;color:#fce08b;font-size:.66rem;font-weight:700;text-align:center;padding:3px 2px;border-bottom:1px solid #751d35}
+    .th{display:flex;flex-direction:column;border-radius:9px;overflow:hidden;border:1px solid #8a1f3d;background:#260711}
+    .th-head{background:#3b0a18;color:#fce08b;font-size:.66rem;font-weight:700;text-align:center;padding:3px 2px;border-bottom:1px solid #801b37}
     .th-img{position:relative;aspect-ratio:4/3;width:100%}
     .th-img img{width:100%;height:100%;object-fit:cover;display:block}
     .del{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.92);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-weight:700;cursor:pointer;line-height:1}
-    .th-obs{width:100%;border:none;border-top:1px solid #751d35;border-radius:0;background:#2e0a14;color:#fdf8f9;font-size:.73rem;padding:6px 4px;text-align:center}
-    .th-obs:focus{outline:1px solid var(--gold);text-align:left;background:#1f060d}
-    .foot{position:fixed;bottom:0;left:0;right:0;background:#220810;border-top:1px solid #751d35;padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:30}
+    .th-obs{width:100%;border:none;border-top:1px solid #801b37;border-radius:0;background:#330915;color:#fdf8f9;font-size:.73rem;padding:6px 4px;text-align:center}
+    .th-obs:focus{outline:1px solid var(--gold);text-align:left;background:#21050d}
+    .foot{position:fixed;bottom:0;left:0;right:0;background:#24060f;border-top:1px solid #801b37;padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:30}
     .foot button{flex:1;max-width:340px;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:.9rem;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
-    .b-pdf{background:linear-gradient(135deg,#ad1d43,#801330);border:1px solid rgba(245,200,76,.4)}
+    .b-pdf{background:linear-gradient(135deg,#b81d47,#851232);border:1px solid rgba(245,200,76,.4)}
     .b-wa{background:linear-gradient(135deg,#16a34a,#15803d)}
-    #load{position:fixed;inset:0;background:rgba(34,8,16,.9);display:none;justify-content:center;align-items:center;z-index:50}
+    #load{position:fixed;inset:0;background:rgba(36,6,15,.9);display:none;justify-content:center;align-items:center;z-index:50}
   </style>
 </head>
 <body>
@@ -68,23 +69,16 @@
 </header>
 <div class="wrap">
   <div class="brand-card">
-    <svg id="polarSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 108">
+    <img id="polarLogo" class="brand-logo" src="./logo.png" alt="Empresas Polar" onerror="this.style.display='none';document.getElementById('polarSvg').style.display='block';" />
+    <svg id="polarSvg" style="display:none;width:250px;max-width:75%;height:auto;margin:0 auto 4px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 118">
       <defs>
-        <linearGradient id="pG1" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#003378"/>
-          <stop offset="55%" stop-color="#0073cf"/>
-          <stop offset="100%" stop-color="#38bdf8"/>
-        </linearGradient>
-        <linearGradient id="pG2" x1="100%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#002b66"/>
-          <stop offset="60%" stop-color="#0073cf"/>
-          <stop offset="100%" stop-color="#38bdf8"/>
+        <linearGradient id="sw1" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#003876"/><stop offset="50%" stop-color="#0073cf"/><stop offset="85%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#003876"/>
         </linearGradient>
       </defs>
-      <path d="M92 41 C116 20, 212 8, 286 14 C304 15, 304 25, 282 29 C222 38, 146 36, 114 41 Z" fill="url(#pG1)"/>
-      <path d="M288 67 C264 88, 168 100, 94 94 C76 93, 76 83, 98 79 C158 70, 234 72, 266 67 Z" fill="url(#pG2)"/>
-      <text x="190" y="62" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" fill="#003378" letter-spacing="0.8">
-        <tspan font-size="27">E</tspan><tspan font-size="20">MPRESAS </tspan><tspan font-size="27">P</tspan><tspan font-size="20">OLAR</tspan>
+      <path d="M58 56 C24 72, 22 98, 92 98 C168 98, 355 58, 385 32 C402 17, 382 8, 332 14 C282 20, 215 36, 175 43 C228 33, 295 22, 342 19 C366 18, 374 24, 360 35 C328 58, 165 88, 96 88 C52 88, 46 72, 66 59 Z" fill="url(#sw1)"/>
+      <text x="210" y="64" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#003876" letter-spacing="1.2">
+        <tspan font-size="27">E</tspan><tspan font-size="21">MPRESAS </tspan><tspan font-size="27">P</tspan><tspan font-size="21">OLAR</tspan>
       </text>
     </svg>
     <p class="brand-title">SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO</p>
@@ -282,12 +276,19 @@ const loadImg=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s})
 
 function getLogoData(){
   return new Promise(res=>{
+    const el=document.getElementById('polarLogo');
+    if(el&&el.style.display!=='none'&&el.complete&&el.naturalWidth>0){
+      const c=document.createElement('canvas');c.width=el.naturalWidth;c.height=el.naturalHeight;
+      c.getContext('2d').drawImage(el,0,0);
+      res({url:c.toDataURL('image/png'),img:el,w:el.naturalWidth,h:el.naturalHeight});
+      return;
+    }
     const svg=new XMLSerializer().serializeToString(document.getElementById('polarSvg'));
     const img=new Image();
     img.onload=()=>{
-      const c=document.createElement('canvas');c.width=380;c.height=108;
-      c.getContext('2d').drawImage(img,0,0,380,108);
-      res({url:c.toDataURL('image/png'),img});
+      const c=document.createElement('canvas');c.width=420;c.height=118;
+      c.getContext('2d').drawImage(img,0,0,420,118);
+      res({url:c.toDataURL('image/png'),img,w:420,h:118});
     };
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   });
@@ -301,7 +302,8 @@ async function genPDF(){
     const{jsPDF}=window.jspdf,doc=new jsPDF('p','mm','a4'),logo=await getLogoData();
     doc.setFillColor(105,22,45);doc.rect(10,10,190,27,'F');
     doc.setFillColor(255,255,255);doc.roundedRect(13,12.5,44,14,2,2,'F');
-    doc.addImage(logo.url,'PNG',14,13.5,42,12);
+    const rLogo=Math.min(42/logo.w,12/logo.h),lw=logo.w*rLogo,lh=logo.h*rLogo;
+    doc.addImage(logo.url,'PNG',13+(44-lw)/2,12.5+(14-lh)/2,lw,lh);
     doc.setTextColor(245,200,76);doc.setFontSize(10.2);doc.setFont(undefined,'bold');
     doc.text('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',60,18.5);
     doc.setTextColor(255,255,255);doc.setFontSize(8.5);doc.setFont(undefined,'normal');
@@ -358,7 +360,8 @@ async function genWA(){
       cx.fillStyle='#fff';cx.fillRect(0,0,1080,H);
       cx.fillStyle='#69162d';cx.fillRect(0,0,1080,192);
       cx.fillStyle='#fff';cx.fillRect(30,24,220,72);
-      cx.drawImage(logo.img,35,28,210,64);
+      const rLogo=Math.min(210/logo.w,64/logo.h),lw=logo.w*rLogo,lh=logo.h*rLogo;
+      cx.drawImage(logo.img,30+(220-lw)/2,24+(72-lh)/2,lw,lh);
       cx.fillStyle='#f5c84c';cx.font='bold 23px sans-serif';
       cx.fillText('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',268,52);
       cx.fillStyle='#fff';cx.font='bold 21px sans-serif';
