@@ -14,12 +14,13 @@
     :root{--bg:#260711;--card:#4f1022;--card2:#69162e;--txt:#fdf8f9;--mut:#f0c4d0;--pri:#ad1a42;--gold:#f5c84c;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--wa:#15803d}
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     body{margin:0;background:radial-gradient(circle at top,#420c1c 0%,var(--bg) 75%);color:var(--txt);padding-bottom:104px}
-    header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#420c1c,#24060f);padding:11px 16px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-    .prog-wrap{display:flex;align-items:center;gap:8px;flex:1}
-    .prog-txt{font-size:.82rem;font-weight:700;color:#fdf8f9;white-space:nowrap}
-    .prog-bar{flex:1;max-width:130px;height:8px;background:#260711;border-radius:999px;overflow:hidden;border:1px solid #851d3a}
+    header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#420c1c,#24060f);padding:10px 14px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+    .prog-wrap{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+    .prog-txt{font-size:.8rem;font-weight:700;color:#fdf8f9;white-space:nowrap}
+    .prog-bar{flex:1;max-width:95px;height:8px;background:#260711;border-radius:999px;overflow:hidden;border:1px solid #851d3a}
     .prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,var(--gold));transition:width .25s}
-    .badge{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+    .ver-btn{background:rgba(245,200,76,.16);color:var(--gold);border:1px solid rgba(245,200,76,.5);font-size:.72rem;font-weight:800;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+    .badge{font-size:.72rem;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
     .on{background:rgba(22,163,74,.22);color:#4ade80;border:1px solid var(--ok)}
     .off{background:rgba(220,38,38,.22);color:#f87171;border:1px solid var(--err)}
     .wrap{max-width:720px;margin:0 auto;padding:14px}
@@ -38,6 +39,7 @@
     input,select{width:100%;background:#290812;border:1px solid #8a1f3d;color:var(--txt);padding:10px;border-radius:9px;font-size:.9rem;transition:border-color .2s}
     input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
     .pill{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px}
+    .st-idle{background:rgba(240,196,208,.12);color:#f0c4d0;border:1px solid #8a1f3d}
     .st-0{background:rgba(220,38,38,.24);color:#fca5a5;border:1px solid var(--err)}
     .st-2{background:rgba(22,163,74,.24);color:#86efac;border:1px solid var(--ok)}
     .btns{display:flex;gap:8px;margin:12px 0 10px}
@@ -56,14 +58,23 @@
     .b-pdf{background:linear-gradient(135deg,#b81d47,#851232);border:1px solid rgba(245,200,76,.4)}
     .b-wa{background:linear-gradient(135deg,#16a34a,#15803d)}
     #load{position:fixed;inset:0;background:rgba(36,6,15,.9);display:none;justify-content:center;align-items:center;z-index:50}
+    .modal{position:fixed;inset:0;background:rgba(20,4,9,.86);display:none;justify-content:center;align-items:center;padding:16px;z-index:60}
+    .modal-box{background:#3d0b19;border:1px solid var(--gold);border-radius:14px;max-width:440px;width:100%;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+    .modal-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(245,200,76,.25);padding-bottom:8px;margin-bottom:10px}
+    .modal-list{list-style:none;padding:0;margin:0 0 14px;max-height:240px;overflow-y:auto;font-size:.82rem}
+    .modal-list li{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#fdf8f9}
+    .modal-list b{color:var(--gold)}
+    .modal-actions{display:flex;gap:8px}
+    .modal-actions button{flex:1;padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:.84rem}
   </style>
 </head>
 <body>
 <header>
   <div class="prog-wrap">
-    <span id="totFotos" class="prog-txt">📷 0/9 fotos</span>
+    <span id="totFotos" class="prog-txt">📷 0/9</span>
     <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
   </div>
+  <button id="verBadge" class="ver-btn" onclick="openVer()">v2.1</button>
   <span id="net" class="badge on">● En línea</span>
 </header>
 <div class="wrap">
@@ -74,7 +85,7 @@
       <text x="210" y="64" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#003876" letter-spacing="1.2">EMPRESAS POLAR</text>
     </svg>
     <p class="brand-title">SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO</p>
-    <p class="brand-sub">Planta Chivacoa 0713</p>
+    <p class="brand-sub">Planta Chivacoa 0713 • <span id="verSub">Versión 2.1</span></p>
   </div>
 
   <div id="syncBar" class="sync"><span id="syncTxt">0 reportes en cola</span><button onclick="syncCola()">Sincronizar</button></div>
@@ -96,6 +107,21 @@
   </div>
   <div id="maquinas"></div>
 </div>
+
+<div id="verModal" class="modal" onclick="if(event.target===this)closeVer()">
+  <div class="modal-box">
+    <div class="modal-top">
+      <p class="title">Registro de Actualizaciones</p>
+      <button onclick="closeVer()" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+    <ul id="verList" class="modal-list"></ul>
+    <div class="modal-actions">
+      <button onclick="forzarAct()" style="background:var(--gold);color:#260711;">🔄 Actualizar App</button>
+      <button onclick="closeVer()" style="background:var(--card2);color:#fff;border:1px solid #8a1f3d;">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <input type="file" id="camIn" accept="image/*" capture="environment" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;" />
 <div class="foot">
   <button class="b-wa" onclick="genWA()">📲 Imágenes WhatsApp</button>
@@ -103,6 +129,14 @@
 </div>
 <div id="load"><p id="loadTxt" style="font-weight:700;color:#f5c84c;">Procesando reporte...</p></div>
 <script>
+const APP_VER='v2.1';
+const CHANGELOG=[
+  {v:'v2.1',f:'10/12/2026',d:'Máquinas independientes (permite generar desde 1 foto en máquinas activas) y registro de versiones.'},
+  {v:'v2.0',f:'10/12/2026',d:'Logo oficial Empresas Polar, encabezado Planta Chivacoa 0713 e instalación independiente.'},
+  {v:'v1.3',f:'10/12/2026',d:'Observación individual debajo de cada foto y tema vinotinto.'},
+  {v:'v1.2',f:'10/12/2026',d:'Turnos 6-18 / 18-6, vencimiento automático (+13 meses) y campo Silo.'},
+  {v:'v1.1',f:'10/12/2026',d:'Selector obligatorio de Material por máquina.'}
+];
 const M13=[
   'M028 - SUPER CAN CACHORRO 18KGX1UN','M029 - CHAMPS PERRO CARNE TACO 20KGX1UN',
   'M033 - SUPER CAN CARNE HUESO 18KILOS','M034 - SUPER CAN POLLO 18KILOS',
@@ -129,6 +163,22 @@ const CONFIG={
     {id:'m3',nombre:'Máquina 3',materiales:M13}
   ]
 };
+function openVer(){
+  document.getElementById('verList').innerHTML=CHANGELOG.map(x=>`<li><b>${x.v}</b> (${x.f}): ${x.d}</li>`).join('');
+  document.getElementById('verModal').style.display='flex';
+}
+function closeVer(){document.getElementById('verModal').style.display='none'}
+async function forzarAct(){
+  if('caches'in window){
+    const ks=await caches.keys();
+    await Promise.all(ks.map(k=>caches.delete(k)));
+  }
+  if('serviceWorker'in navigator){
+    const regs=await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map(r=>r.unregister()));
+  }
+  location.reload(true);
+}
 function calcVenc(f){
   if(!f)return'';
   const[y,m,d]=f.split('-').map(Number);
@@ -164,7 +214,12 @@ function loadDraft(){
     };
   });
 }
+function hasData(id){
+  return!!((state.ofs[id]||'').trim()||(state.silos[id]||'').trim()||(state.mats[id]||'').trim()||(state.fotos[id]||[]).length);
+}
 function render(){
+  document.getElementById('verBadge').textContent=APP_VER;
+  document.getElementById('verSub').textContent=`Versión ${APP_VER}`;
   document.getElementById('fecha').value=state.fecha;
   document.getElementById('fechaVenc').value=state.fechaVenc;
   document.getElementById('turno').value=state.turno;
@@ -172,10 +227,10 @@ function render(){
   const cont=document.getElementById('maquinas');cont.innerHTML='';
   let obCount=0,obTotal=CONFIG.MAQUINAS.length*CONFIG.REF;
   CONFIG.MAQUINAS.forEach(m=>{
-    const fs=state.fotos[m.id]||[],n=fs.length;
+    const fs=state.fotos[m.id]||[],n=fs.length,act=hasData(m.id);
     obCount+=Math.min(n,CONFIG.REF);
-    const cls=n>=1?'st-2':'st-0';
-    const lbl=n>=CONFIG.REF?`Completa • ${n}/${CONFIG.REF}`:(n>=1?`Lista • ${n}/${CONFIG.REF}`:`Sin fotos • 0/${CONFIG.REF}`);
+    const cls=n>=1?'st-2':(act?'st-0':'st-idle');
+    const lbl=n>=CONFIG.REF?`Completa • ${n}/${CONFIG.REF}`:(n>=1?`Lista • ${n}/${CONFIG.REF}`:(act?`Falta foto • 0/${CONFIG.REF}`:`Inactiva • 0/${CONFIG.REF}`));
     const ths=fs.map((f,i)=>`
       <div class="th">
         <div class="th-head">${f.tag}</div>
@@ -199,7 +254,7 @@ function render(){
       <div class="thumbs">${ths}</div>`;
     cont.appendChild(card);
   });
-  document.getElementById('totFotos').textContent=`📷 ${obCount}/${obTotal} fotos`;
+  document.getElementById('totFotos').textContent=`📷 ${obCount}/${obTotal}`;
   document.getElementById('progFill').style.width=`${Math.round((obCount/obTotal)*100)}%`;
 }
 function setOF(id,v){state.ofs[id]=v;saveDraft()}
@@ -248,14 +303,7 @@ function delFoto(mId,i){
   state.fotos[mId].forEach((f,idx)=>f.tag=idx<3?`Muestra ${idx+1}/3`:`Extra #${idx-2}`);
   saveDraft();render();
 }
-function getActivas(){
-  return CONFIG.MAQUINAS.filter(m=>
-    (state.ofs[m.id]||'').trim()||
-    (state.silos[m.id]||'').trim()||
-    (state.mats[m.id]||'').trim()||
-    (state.fotos[m.id]||[]).length>0
-  );
-}
+function getActivas(){return CONFIG.MAQUINAS.filter(m=>hasData(m.id))}
 function validar(){
   const err=[];
   if(!state.fecha)err.push('- Falta la Fecha.');
@@ -308,7 +356,7 @@ async function genPDF(){
     doc.setTextColor(245,200,76);doc.setFontSize(10.2);doc.setFont(undefined,'bold');
     doc.text('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',60,18.5);
     doc.setTextColor(255,255,255);doc.setFontSize(8.5);doc.setFont(undefined,'normal');
-    doc.text('Planta Chivacoa 0713',60,24);
+    doc.text(`Planta Chivacoa 0713  •  ${APP_VER}`,60,24);
     doc.text(`Fecha: ${state.fecha}  |  Vence: ${state.fechaVenc}  |  Turno: ${state.turno}  |  Analista: ${state.analista}`,14,33);
     let y=43,tot=0,ofsArr=[],obsArr=[];
     for(const m of getActivas()){
@@ -428,7 +476,9 @@ document.getElementById('turno').addEventListener('change',e=>{state.turno=e.tar
 document.getElementById('analista').addEventListener('input',e=>{state.analista=e.target.value;saveDraft()});
 
 (async()=>{
-  if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
+  if('serviceWorker'in navigator){
+    navigator.serviceWorker.register('./sw.js').then(r=>r.update());
+  }
   await initDB();await loadDraft();render();updNet();
 })();
 </script>
