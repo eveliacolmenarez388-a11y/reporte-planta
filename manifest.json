@@ -1,18 +1,24 @@
 {
-  "name": "Reporte Técnico de Planta",
-  "short_name": "ReportePlanta",
-  "description": "Control fotográfico por línea y máquina con respaldo offline",
+  "name": "Seguimiento de Punto de Codificación",
+  "short_name": "Codificación",
+  "description": "Seguimiento de punto de codificación e inspección de sellado - Planta Chivacoa 0713",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#260711",
+  "theme_color": "#4f1022",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
