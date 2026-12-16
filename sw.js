@@ -1,4 +1,4 @@
-const CACHE = 'codificacion-v2.4';
+const CACHE = 'codificacion-v2.5';
 const ASSETS = ['./', './index.html', './manifest.json', './logo.png', './icon.png'];
 
 self.addEventListener('install', e => {
