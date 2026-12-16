@@ -29,18 +29,22 @@
     .brand-title{margin:2px 0 4px;font-size:.98rem;font-weight:800;color:#003876;line-height:1.25;letter-spacing:.2px}
     .brand-sub{margin:0;font-size:.82rem;font-weight:700;color:#475569}
     .sync{background:#78350f;border:1px solid #f59e0b;color:#fef3c7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;font-size:.85rem}
-    .sync button{background:#f59e0b;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700}
+    .sync button{background:#f59e0b;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer}
     .pdf-bar{background:#14532d;border:1px solid #4ade80;color:#dcfce7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem}
     .pdf-bar button{background:#22c55e;color:#052e16;border:none;padding:7px 11px;border-radius:7px;font-weight:800;cursor:pointer;white-space:nowrap}
     .card{background:linear-gradient(180deg,#541124 0%,#3d0b19 100%);border-radius:14px;padding:15px;margin-bottom:14px;border:1px solid #851d3a;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-    .title{font-size:.98rem;font-weight:700;margin:0;color:var(--gold);letter-spacing:.2px}
-    .l-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(245,200,76,.22)}
+    .card-extra{border-left:4px solid var(--gold)}
+    .title{font-size:.96rem;font-weight:700;margin:0;color:var(--gold);letter-spacing:.2px}
+    .l-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(245,200,76,.22)}
+    .l-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .btn-add-sku{background:rgba(245,200,76,.18);color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:4px 9px;font-size:.75rem;font-weight:800;cursor:pointer;white-space:nowrap}
+    .btn-del-sku{background:rgba(220,38,38,.25);color:#fca5a5;border:1px solid var(--err);border-radius:8px;padding:4px 8px;font-size:.75rem;font-weight:700;cursor:pointer}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .full{grid-column:1/-1;margin-top:10px}
     label{display:block;font-size:.78rem;color:var(--mut);margin-bottom:4px;font-weight:600}
     input,select{width:100%;background:#290812;border:1px solid #8a1f3d;color:var(--txt);padding:10px;border-radius:9px;font-size:.9rem;transition:border-color .2s}
     input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
-    .pill{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px}
+    .pill{font-size:.72rem;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
     .st-idle{background:rgba(240,196,208,.12);color:#f0c4d0;border:1px solid #8a1f3d}
     .st-0{background:rgba(220,38,38,.24);color:#fca5a5;border:1px solid var(--err)}
     .st-2{background:rgba(22,163,74,.24);color:#86efac;border:1px solid var(--ok)}
@@ -78,7 +82,7 @@
     <span id="totFotos" class="prog-txt">📷 0/9</span>
     <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
   </div>
-  <button id="verBadge" class="ver-btn" onclick="openVer()">v2.4</button>
+  <button id="verBadge" class="ver-btn" onclick="openVer()">v2.5</button>
   <span id="net" class="badge on">● En línea</span>
 </header>
 <div class="wrap">
@@ -89,10 +93,10 @@
       <text x="210" y="64" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#003876" letter-spacing="1.2">EMPRESAS POLAR</text>
     </svg>
     <p class="brand-title">SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO</p>
-    <p class="brand-sub">Planta Chivacoa 0713 • <span id="verSub">Versión 2.4</span></p>
+    <p class="brand-sub">Planta Chivacoa 0713 • <span id="verSub">Versión 2.5</span></p>
   </div>
 
-  <div id="syncBar" class="sync"><span id="syncTxt">0 reportes en cola</span><button onclick="syncCola()">Sincronizar</button></div>
+  <div id="syncBar" class="sync"><span id="syncTxt">0 reportes en cola</span><button onclick="syncCola(true)">Sincronizar</button></div>
   <div id="pdfShareBar" class="pdf-bar">
     <span>✅ PDF guardado en Descargas</span>
     <button onclick="shareLastPDF()">📲 Enviar PDF</button>
@@ -117,7 +121,7 @@
 
   <footer class="dev-credit">
     Herramienta desarrollada por <strong>Rafael Torres y José Camacho</strong> Diciembre 2026<br/>
-    <span id="verFoot">Versión 2.4</span>
+    <span id="verFoot">Versión 2.5</span>
   </footer>
 </div>
 
@@ -142,17 +146,15 @@
 </div>
 <div id="load"><p id="loadTxt" style="font-weight:700;color:#f5c84c;">Procesando reporte...</p></div>
 <script>
-const APP_VER='v2.4';
-const APP_VER_NUM='2.4';
+const APP_VER='v2.5';
+const APP_VER_NUM='2.5';
 const CHANGELOG=[
+  {v:'v2.5',f:'15/12/2026',d:'Botón (+ SKU) en cada máquina para agregar registros adicionales al cambiar de SKU en el turno y diagnóstico de sincronización con Google Sheets.'},
   {v:'v2.4',f:'10/12/2026',d:'Actualización automática en segundo plano sin tener que pulsar el botón de actualizar.'},
   {v:'v2.3',f:'10/12/2026',d:'Marca de autoría en pie de página (Rafael Torres y José Camacho Diciembre 2026) y actualización a Versión 2.3.'},
   {v:'v2.2',f:'10/12/2026',d:'Al guardar el PDF abre automáticamente la opción para enviarlo por WhatsApp e incluye botón de reenvío.'},
   {v:'v2.1',f:'10/12/2026',d:'Máquinas independientes (permite generar desde 1 foto en máquinas activas) y registro de versiones.'},
-  {v:'v2.0',f:'10/12/2026',d:'Logo oficial Empresas Polar, encabezado Planta Chivacoa 0713 e instalación independiente.'},
-  {v:'v1.3',f:'10/12/2026',d:'Observación individual debajo de cada foto y tema vinotinto.'},
-  {v:'v1.2',f:'10/12/2026',d:'Turnos 6-18 / 18-6, vencimiento automático (+13 meses) y campo Silo.'},
-  {v:'v1.1',f:'10/12/2026',d:'Selector obligatorio de Material por máquina.'}
+  {v:'v2.0',f:'10/12/2026',d:'Logo oficial Empresas Polar, encabezado Planta Chivacoa 0713 e instalación independiente.'}
 ];
 const M13=[
   'M028 - SUPER CAN CACHORRO 18KGX1UN','M029 - CHAMPS PERRO CARNE TACO 20KGX1UN',
@@ -205,8 +207,29 @@ function calcVenc(f){
 }
 let db,cap=null,lastPdf=null;
 const hoy=new Date().toISOString().split('T')[0];
-let state={fecha:hoy,fechaVenc:calcVenc(hoy),turno:'',analista:'',ofs:{},silos:{},mats:{},fotos:{}};
+let state={fecha:hoy,fechaVenc:calcVenc(hoy),turno:'',analista:'',ofs:{},silos:{},mats:{},fotos:{},extraSlots:[]};
 
+function getAllSlots(){
+  const list=[];
+  CONFIG.MAQUINAS.forEach(base=>{
+    list.push({id:base.id,baseId:base.id,nombre:base.nombre,materiales:base.materiales,isExtra:false});
+    (state.extraSlots||[]).filter(x=>x.baseId===base.id).forEach((ex,idx)=>{
+      list.push({id:ex.id,baseId:base.id,nombre:`${base.nombre} (SKU #${idx+2})`,materiales:base.materiales,isExtra:true});
+    });
+  });
+  return list;
+}
+function addSku(baseId){
+  if(!Array.isArray(state.extraSlots))state.extraSlots=[];
+  state.extraSlots.push({id:`${baseId}_sku_${Date.now()}`,baseId});
+  saveDraft();render();
+}
+function delSku(slotId){
+  if(!confirm('¿Eliminar este bloque adicional de cambio de SKU?'))return;
+  state.extraSlots=(state.extraSlots||[]).filter(x=>x.id!==slotId);
+  delete state.ofs[slotId];delete state.silos[slotId];delete state.mats[slotId];delete state.fotos[slotId];
+  saveDraft();render();
+}
 function initDB(){
   return new Promise((res,rej)=>{
     const r=indexedDB.open('PlantaDB',1);
@@ -227,6 +250,7 @@ function loadDraft(){
       if(!state.fechaVenc)state.fechaVenc=calcVenc(state.fecha);
       if(!state.silos)state.silos={};
       if(!state.mats)state.mats={};
+      if(!Array.isArray(state.extraSlots))state.extraSlots=[];
       res();
     };
   });
@@ -243,12 +267,16 @@ function render(){
   document.getElementById('turno').value=state.turno;
   document.getElementById('analista').value=state.analista;
   const cont=document.getElementById('maquinas');cont.innerHTML='';
-  let obCount=0,obTotal=CONFIG.MAQUINAS.length*CONFIG.REF;
-  CONFIG.MAQUINAS.forEach(m=>{
+  const slots=getAllSlots();
+  let obCount=0,obTotal=slots.length*CONFIG.REF;
+  slots.forEach(m=>{
     const fs=state.fotos[m.id]||[],n=fs.length,act=hasData(m.id);
     obCount+=Math.min(n,CONFIG.REF);
     const pillCls=n>=1?'st-2':(act?'st-0':'st-idle');
     const lbl=n>=CONFIG.REF?`Completa • ${n}/${CONFIG.REF}`:(n>=1?`Lista • ${n}/${CONFIG.REF}`:(act?`Falta foto • 0/${CONFIG.REF}`:`Inactiva • 0/${CONFIG.REF}`));
+    const actionBtn=m.isExtra
+      ?`<button type="button" class="btn-del-sku" onclick="delSku('${m.id}')">🗑️</button>`
+      :`<button type="button" class="btn-add-sku" onclick="addSku('${m.id}')">+ SKU</button>`;
     const ths=fs.map((f,i)=>`
       <div class="th">
         <div class="th-head">${f.tag}</div>
@@ -257,9 +285,13 @@ function render(){
       </div>`).join('');
     const selMat=state.mats[m.id]||'';
     const opts=['<option value="">Seleccionar material...</option>'].concat(m.materiales.map(x=>`<option value="${x}" ${selMat===x?'selected':''}>${x}</option>`)).join('');
-    const card=document.createElement('div');card.className='card';
+    const card=document.createElement('div');
+    card.className=m.isExtra?'card card-extra':'card';
     card.innerHTML=`
-      <div class="l-top"><p class="title">${m.nombre}</p><span class="pill ${pillCls}">${lbl}</span></div>
+      <div class="l-top">
+        <p class="title">${m.nombre}</p>
+        <div class="l-actions">${actionBtn}<span class="pill ${pillCls}">${lbl}</span></div>
+      </div>
       <div class="grid">
         <div><label>Orden de Fabricación *</label><input type="text" placeholder="Ej. OF-045" value="${state.ofs[m.id]||''}" oninput="setOF('${m.id}',this.value)"/></div>
         <div><label>Silo *</label><input type="text" placeholder="Ej. Silo 3" value="${state.silos[m.id]||''}" oninput="setSilo('${m.id}',this.value)"/></div>
@@ -290,7 +322,8 @@ function prepCam(e,mId,extra){
 }
 document.getElementById('camIn').addEventListener('change',e=>{
   const file=e.target.files[0];if(!file||!cap)return;
-  const{mId,extra}=cap,m=CONFIG.MAQUINAS.find(x=>x.id===mId);
+  const{mId,extra}=cap,m=getAllSlots().find(x=>x.id===mId);
+  if(!m)return;
   const num=(state.fotos[mId]||[]).length+1;
   const tag=(extra||num>3)?`Extra #${num-3>0?num-3:1}`:`Muestra ${num}/3`;
   const rd=new FileReader();
@@ -321,7 +354,7 @@ function delFoto(mId,i){
   state.fotos[mId].forEach((f,idx)=>f.tag=idx<3?`Muestra ${idx+1}/3`:`Extra #${idx-2}`);
   saveDraft();render();
 }
-function getActivas(){return CONFIG.MAQUINAS.filter(m=>hasData(m.id))}
+function getActivas(){return getAllSlots().filter(m=>hasData(m.id))}
 function validar(){
   const err=[];
   if(!state.fecha)err.push('- Falta la Fecha.');
@@ -432,11 +465,11 @@ async function genPDF(){
       fecha:fSnap,turno:`${tSnap} (Vence: ${state.fechaVenc})`,analista:aSnap,
       opsResumen:ofsArr.join(' | '),totalFotos:tot,observacionesResumen:obsArr.join(' ; ')||'Sin novedades'
     });
-    state.ofs={};state.silos={};state.mats={};state.fotos={};
+    state.ofs={};state.silos={};state.mats={};state.fotos={};state.extraSlots=[];
     saveDraft();render();
     document.getElementById('pdfShareBar').style.display='flex';
     ld.style.display='none';
-    syncCola();
+    syncCola(false);
     await shareLastPDF();
   }catch(e){ld.style.display='none';alert('Error: '+e.message)}
 }
@@ -476,7 +509,8 @@ async function genWA(){
         cx.fillText(txt.length>34?txt.substring(0,33)+'…':txt,x+8,y+270);
       }
       const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88));
-      files.push(new File([blob],`${m.nombre}_OF_${state.ofs[m.id]}_Silo_${state.silos[m.id]}.jpg`,{type:'image/jpeg'}));
+      const cleanName=m.nombre.replace(/[^a-zA-Z0-9_-]/g,'_');
+      files.push(new File([blob],`${cleanName}_OF_${state.ofs[m.id]}_Silo_${state.silos[m.id]}.jpg`,{type:'image/jpeg'}));
     }
     if(navigator.canShare&&navigator.canShare({files})){
       await navigator.share({title:`Seguimiento Codificación ${state.fecha}`,files});
@@ -496,19 +530,25 @@ async function updBanner(){
   b.style.display=p.length?'flex':'none';
   if(p.length)document.getElementById('syncTxt').textContent=`${p.length} reporte(s) en cola sin subir`;
 }
-async function syncCola(){
-  await updBanner();if(!navigator.onLine)return;
+async function syncCola(manual=false){
+  await updBanner();if(!navigator.onLine){if(manual)alert('Sin conexión a internet.');return;}
+  let lastErr='';
   for(const item of await getCola()){
     try{
       const r=await fetch(CONFIG.URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item)});
-      const j=await r.json();if(j.status==='ok')await delCola(item.id);
-    }catch(e){}
+      const txt=await r.text();
+      let j=null;
+      try{j=JSON.parse(txt);}catch(_){}
+      if(j&&j.status==='ok'){await delCola(item.id);}
+      else{lastErr=(j&&j.message)?j.message:'Google Apps Script bloqueó el acceso. Verifica que esté implementado como "Cualquier usuario".';}
+    }catch(e){lastErr=e.message;}
   }
   await updBanner();
+  if(manual&&lastErr)alert('No se pudo subir a Google Sheets:\n\n'+lastErr);
 }
 function updNet(){
   const el=document.getElementById('net');
-  if(navigator.onLine){el.textContent='● En línea';el.className='badge on';syncCola()}
+  if(navigator.onLine){el.textContent='● En línea';el.className='badge on';syncCola(false)}
   else{el.textContent='● Sin señal (Offline)';el.className='badge off'}
 }
 window.addEventListener('online',updNet);window.addEventListener('offline',updNet);
