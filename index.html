@@ -82,7 +82,7 @@
     <span id="totFotos" class="prog-txt">📷 0/9</span>
     <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
   </div>
-  <button id="verBadge" class="ver-btn" onclick="openVer()">v2.5</button>
+  <button id="verBadge" class="ver-btn" onclick="openVer()">v2.6</button>
   <span id="net" class="badge on">● En línea</span>
 </header>
 <div class="wrap">
@@ -93,7 +93,7 @@
       <text x="210" y="64" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#003876" letter-spacing="1.2">EMPRESAS POLAR</text>
     </svg>
     <p class="brand-title">SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO</p>
-    <p class="brand-sub">Planta Chivacoa 0713 • <span id="verSub">Versión 2.5</span></p>
+    <p class="brand-sub">Planta Chivacoa 0713 • <span id="verSub">Versión 2.6</span></p>
   </div>
 
   <div id="syncBar" class="sync"><span id="syncTxt">0 reportes en cola</span><button onclick="syncCola(true)">Sincronizar</button></div>
@@ -121,7 +121,7 @@
 
   <footer class="dev-credit">
     Herramienta desarrollada por <strong>Rafael Torres y José Camacho</strong> Diciembre 2026<br/>
-    <span id="verFoot">Versión 2.5</span>
+    <span id="verFoot">Versión 2.6</span>
   </footer>
 </div>
 
@@ -146,9 +146,10 @@
 </div>
 <div id="load"><p id="loadTxt" style="font-weight:700;color:#f5c84c;">Procesando reporte...</p></div>
 <script>
-const APP_VER='v2.5';
-const APP_VER_NUM='2.5';
+const APP_VER='v2.6';
+const APP_VER_NUM='2.6';
 const CHANGELOG=[
+  {v:'v2.6',f:'17/12/2026',d:'Conexión actualizada a la nueva implementación de Google Apps Script vinculada a la hoja de cálculo.'},
   {v:'v2.5',f:'15/12/2026',d:'Botón (+ SKU) en cada máquina para agregar registros adicionales al cambiar de SKU en el turno y diagnóstico de sincronización con Google Sheets.'},
   {v:'v2.4',f:'10/12/2026',d:'Actualización automática en segundo plano sin tener que pulsar el botón de actualizar.'},
   {v:'v2.3',f:'10/12/2026',d:'Marca de autoría en pie de página (Rafael Torres y José Camacho Diciembre 2026) y actualización a Versión 2.3.'},
@@ -174,7 +175,7 @@ const M2=[
   'M380 - SUPER CAN CACHORROS 4 KGX5UN','M800 - SUPER CAN CARNE HUESO 2KGX6UN'
 ];
 const CONFIG={
-  URL:'https://script.google.com/macros/s/AKfycbzkLuLo3crgOr6hqTsM8A9UxW8BAawLTd3nqKPt93pRnub55r-GpWOTOxCI3cjG_ZDKTw/exec',
+  URL:'https://script.google.com/macros/s/AKfycbxtkw3D1Z65qqUJAABX7PzH42prokvLlRxuvyaekAN66UWn1-PKEzGw4M-x90qfo9o/exec',
   REF:3,
   MAQUINAS:[
     {id:'m1',nombre:'Máquina 1',materiales:M13},
