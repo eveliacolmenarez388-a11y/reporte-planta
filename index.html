@@ -28,8 +28,11 @@
     .brand-logo{max-width:250px;width:72%;max-height:84px;object-fit:contain;display:block;margin:0 auto 6px}
     .brand-title{margin:2px 0 4px;font-size:.98rem;font-weight:800;color:#003876;line-height:1.25;letter-spacing:.2px}
     .brand-sub{margin:0;font-size:.82rem;font-weight:700;color:#475569}
-    .sync{background:#78350f;border:1px solid #f59e0b;color:#fef3c7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;font-size:.85rem}
-    .sync button{background:#f59e0b;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer}
+    .sync{background:#78350f;border:1px solid #f59e0b;color:#fef3c7;padding:10px 12px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;gap:8px;font-size:.82rem;flex-wrap:wrap}
+    .sync-acts{display:flex;gap:6px;flex-shrink:0}
+    .sync button{background:#f59e0b;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer;font-size:.8rem}
+    .sync button:disabled{opacity:.65;cursor:not-allowed}
+    .sync button.btn-clear{background:rgba(220,38,38,.28);color:#fecaca;border:1px solid #f87171}
     .pdf-bar{background:#14532d;border:1px solid #4ade80;color:#dcfce7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem}
     .pdf-bar button{background:#22c55e;color:#052e16;border:none;padding:7px 11px;border-radius:7px;font-weight:800;cursor:pointer;white-space:nowrap}
     .card{background:linear-gradient(180deg,#541124 0%,#3d0b19 100%);border-radius:14px;padding:15px;margin-bottom:14px;border:1px solid #851d3a;box-shadow:0 6px 18px rgba(0,0,0,.35)}
@@ -82,7 +85,7 @@
     <span id="totFotos" class="prog-txt">📷 0/9</span>
     <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
   </div>
-  <button id="verBadge" class="ver-btn" onclick="openVer()">v2.6</button>
+  <button id="verBadge" class="ver-btn" onclick="openVer()">v2.7</button>
   <span id="net" class="badge on">● En línea</span>
 </header>
 <div class="wrap">
@@ -93,10 +96,16 @@
       <text x="210" y="64" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#003876" letter-spacing="1.2">EMPRESAS POLAR</text>
     </svg>
     <p class="brand-title">SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO</p>
-    <p class="brand-sub">Planta Chivacoa 0713 • <span id="verSub">Versión 2.6</span></p>
+    <p class="brand-sub">Planta Chivacoa 0713 • <span id="verSub">Versión 2.7</span></p>
   </div>
 
-  <div id="syncBar" class="sync"><span id="syncTxt">0 reportes en cola</span><button onclick="syncCola(true)">Sincronizar</button></div>
+  <div id="syncBar" class="sync">
+    <span id="syncTxt">0 reportes en cola</span>
+    <div class="sync-acts">
+      <button id="btnSync" onclick="syncCola(true)">Sincronizar</button>
+      <button id="btnClearCola" class="btn-clear" onclick="vaciarCola()">Vaciar</button>
+    </div>
+  </div>
   <div id="pdfShareBar" class="pdf-bar">
     <span>✅ PDF guardado en Descargas</span>
     <button onclick="shareLastPDF()">📲 Enviar PDF</button>
@@ -121,7 +130,7 @@
 
   <footer class="dev-credit">
     Herramienta desarrollada por <strong>Rafael Torres y José Camacho</strong> Diciembre 2026<br/>
-    <span id="verFoot">Versión 2.6</span>
+    <span id="verFoot">Versión 2.7</span>
   </footer>
 </div>
 
@@ -146,9 +155,10 @@
 </div>
 <div id="load"><p id="loadTxt" style="font-weight:700;color:#f5c84c;">Procesando reporte...</p></div>
 <script>
-const APP_VER='v2.6';
-const APP_VER_NUM='2.6';
+const APP_VER='v2.7';
+const APP_VER_NUM='2.7';
 const CHANGELOG=[
+  {v:'v2.7',f:'22/12/2026',d:'PDF más liviano (logo en JPEG y compresión FAST sin bajar calidad de las fotos), candado contra subidas simultáneas, progreso en vivo, verificación automática (?checkId=) para evitar falsos Failed to fetch y botón Vaciar en la cola.'},
   {v:'v2.6',f:'17/12/2026',d:'Conexión actualizada a la nueva implementación de Google Apps Script vinculada a la hoja de cálculo.'},
   {v:'v2.5',f:'15/12/2026',d:'Botón (+ SKU) en cada máquina para agregar registros adicionales al cambiar de SKU en el turno y diagnóstico de sincronización con Google Sheets.'},
   {v:'v2.4',f:'10/12/2026',d:'Actualización automática en segundo plano sin tener que pulsar el botón de actualizar.'},
@@ -206,8 +216,9 @@ function calcVenc(f){
   if(dt.getMonth()!==(m-1+13)%12)dt.setDate(0);
   return`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
 }
-let db,cap=null,lastPdf=null;
-const hoy=new Date().toISOString().split('T')[0];
+let db,cap=null,lastPdf=null,isSyncing=false;
+const nowLoc=new Date();
+const hoy=`${nowLoc.getFullYear()}-${String(nowLoc.getMonth()+1).padStart(2,'0')}-${String(nowLoc.getDate()).padStart(2,'0')}`;
 let state={fecha:hoy,fechaVenc:calcVenc(hoy),turno:'',analista:'',ofs:{},silos:{},mats:{},fotos:{},extraSlots:[]};
 
 function getAllSlots(){
@@ -377,20 +388,23 @@ const loadImg=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s})
 
 function getLogoData(){
   return new Promise(res=>{
+    const finish=(source,w,h)=>{
+      const maxW=420,sc=Math.min(1,maxW/w);
+      const cw=Math.round(w*sc),ch=Math.round(h*sc);
+      const c=document.createElement('canvas');c.width=cw;c.height=ch;
+      const cx=c.getContext('2d');
+      cx.fillStyle='#ffffff';cx.fillRect(0,0,cw,ch);
+      cx.drawImage(source,0,0,cw,ch);
+      res({url:c.toDataURL('image/jpeg',0.85),img:source,w:cw,h:ch});
+    };
     const el=document.getElementById('polarLogo');
     if(el&&el.style.display!=='none'&&el.complete&&el.naturalWidth>0){
-      const c=document.createElement('canvas');c.width=el.naturalWidth;c.height=el.naturalHeight;
-      c.getContext('2d').drawImage(el,0,0);
-      res({url:c.toDataURL('image/png'),img:el,w:el.naturalWidth,h:el.naturalHeight});
+      finish(el,el.naturalWidth,el.naturalHeight);
       return;
     }
     const svg=new XMLSerializer().serializeToString(document.getElementById('polarSvg'));
     const img=new Image();
-    img.onload=()=>{
-      const c=document.createElement('canvas');c.width=420;c.height=118;
-      c.getContext('2d').drawImage(img,0,0,420,118);
-      res({url:c.toDataURL('image/png'),img,w:420,h:118});
-    };
+    img.onload=()=>finish(img,420,118);
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   });
 }
@@ -417,7 +431,7 @@ async function genPDF(){
     doc.setFillColor(105,22,45);doc.rect(10,10,190,27,'F');
     doc.setFillColor(255,255,255);doc.roundedRect(13,12.5,44,14,2,2,'F');
     const rLogo=Math.min(42/logo.w,12/logo.h),lw=logo.w*rLogo,lh=logo.h*rLogo;
-    doc.addImage(logo.url,'PNG',13+(44-lw)/2,12.5+(14-lh)/2,lw,lh);
+    doc.addImage(logo.url,'JPEG',13+(44-lw)/2,12.5+(14-lh)/2,lw,lh,undefined,'FAST');
     doc.setTextColor(245,200,76);doc.setFontSize(10.2);doc.setFont(undefined,'bold');
     doc.text('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',60,18.5);
     doc.setTextColor(255,255,255);doc.setFontSize(8.5);doc.setFont(undefined,'normal');
@@ -439,7 +453,7 @@ async function genPDF(){
         for(let c=0;c<3&&r+c<fs.length;c++){
           const f=fs[r+c],x=12+c*63,ob=(f.obs||'').trim();
           if(ob)obsArr.push(`${m.nombre} (${f.tag}): ${ob}`);
-          doc.addImage(f.url,'JPEG',x,y,60,43);
+          doc.addImage(f.url,'JPEG',x,y,60,43,undefined,'FAST');
           doc.setFontSize(7.5);doc.setTextColor(80,20,38);
           const lns=doc.splitTextToSize(`${f.tag}: ${ob||'Sin observación'}`,60);
           doc.text(lns,x,y+46.5);
@@ -451,7 +465,7 @@ async function genPDF(){
     }
     doc.setFontSize(7.5);doc.setTextColor(130,90,102);
     doc.text(`Herramienta desarrollada por Rafael Torres y José Camacho Diciembre 2026 • Versión ${APP_VER_NUM}`,105,290,{align:'center'});
-    const fSnap=state.fecha,tSnap=state.turno,aSnap=state.analista;
+    const fSnap=state.fecha,vSnap=state.fechaVenc,tSnap=state.turno,aSnap=state.analista;
     const fileName=`SeguimientoCodificacion_${fSnap}_${tSnap}_${aSnap.replace(/\s+/g,'_')}.pdf`;
     doc.save(fileName);
     const pdfBlob=doc.output('blob');
@@ -461,9 +475,10 @@ async function genPDF(){
       title:`Seguimiento Codificación ${fSnap}`,
       text:`Reporte Seguimiento de Punto de Codificación - Planta Chivacoa 0713 (${fSnap} | Turno ${tSnap} | Analista: ${aSnap})`
     };
+    const repId='rep_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
     await addCola({
-      id:'rep_'+Date.now(),fileName,pdfBase64:doc.output('datauristring').split(',')[1],
-      fecha:fSnap,turno:`${tSnap} (Vence: ${state.fechaVenc})`,analista:aSnap,
+      id:repId,fileName,pdfBase64:doc.output('datauristring').split(',')[1],
+      fecha:fSnap,fechaVenc:vSnap,turnoPuro:tSnap,turno:`${tSnap} (Vence: ${vSnap})`,analista:aSnap,
       opsResumen:ofsArr.join(' | '),totalFotos:tot,observacionesResumen:obsArr.join(' ; ')||'Sin novedades'
     });
     state.ofs={};state.silos={};state.mats={};state.fotos={};state.extraSlots=[];
@@ -525,32 +540,97 @@ async function genWA(){
 const addCola=p=>new Promise(r=>{const tx=db.transaction('cola','readwrite');tx.objectStore('cola').put(p);tx.oncomplete=()=>{updBanner();r()}});
 const getCola=()=>new Promise(r=>{const q=db.transaction('cola','readonly').objectStore('cola').getAll();q.onsuccess=()=>r(q.result||[])});
 const delCola=id=>new Promise(r=>{const tx=db.transaction('cola','readwrite');tx.objectStore('cola').delete(id);tx.oncomplete=r});
+const clearColaDB=()=>new Promise(r=>{const tx=db.transaction('cola','readwrite');tx.objectStore('cola').clear();tx.oncomplete=r});
 
 async function updBanner(){
   const p=await getCola(),b=document.getElementById('syncBar');
   b.style.display=p.length?'flex':'none';
-  if(p.length)document.getElementById('syncTxt').textContent=`${p.length} reporte(s) en cola sin subir`;
+  if(p.length&&!isSyncing)document.getElementById('syncTxt').textContent=`${p.length} reporte(s) en cola sin subir`;
+}
+async function vaciarCola(){
+  if(isSyncing){alert('Espera a que termine la subida en curso antes de vaciar la cola.');return;}
+  const p=await getCola();
+  if(!p.length)return;
+  if(!confirm(`¿Eliminar ${p.length} reporte(s) de la cola local del teléfono?\n\nNo borra nada de Google Sheets ni de Drive.`))return;
+  await clearColaDB();
+  await updBanner();
+}
+async function verificarEnServidor(id){
+  const ctrl=new AbortController();
+  const tmr=setTimeout(()=>ctrl.abort(),15000);
+  try{
+    const sep=CONFIG.URL.includes('?')?'&':'?';
+    const r=await fetch(`${CONFIG.URL}${sep}checkId=${encodeURIComponent(id)}&t=${Date.now()}`,{cache:'no-store',signal:ctrl.signal});
+    const txt=await r.text();
+    const j=JSON.parse(txt);
+    return !!(j&&j.status==='ok'&&j.existe===true);
+  }catch(_){
+    return false;
+  }finally{
+    clearTimeout(tmr);
+  }
 }
 async function syncCola(manual=false){
-  await updBanner();if(!navigator.onLine){if(manual)alert('Sin conexión a internet.');return;}
-  let lastErr='';
-  for(const item of await getCola()){
-    try{
-      const r=await fetch(CONFIG.URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item)});
-      const txt=await r.text();
-      let j=null;
-      try{j=JSON.parse(txt);}catch(_){}
-      if(j&&j.status==='ok'){await delCola(item.id);}
-      else{lastErr=(j&&j.message)?j.message:'Google Apps Script bloqueó el acceso. Verifica que esté implementado como "Cualquier usuario".';}
-    }catch(e){lastErr=e.message;}
-  }
+  if(isSyncing){if(manual)alert('Ya hay una sincronización en curso. Espera unos segundos.');return;}
+  const cola=await getCola();
   await updBanner();
-  if(manual&&lastErr)alert('No se pudo subir a Google Sheets:\n\n'+lastErr);
+  if(!cola.length)return;
+  if(!navigator.onLine){if(manual)alert('Sin conexión a internet.');return;}
+  isSyncing=true;
+  const btn=document.getElementById('btnSync');
+  const btnClr=document.getElementById('btnClearCola');
+  const txtEl=document.getElementById('syncTxt');
+  if(btn){btn.disabled=true;btn.textContent='Subiendo...';}
+  if(btnClr){btnClr.disabled=true;}
+  let lastErr='',subidos=0;
+  try{
+    for(let i=0;i<cola.length;i++){
+      const item=cola[i];
+      txtEl.textContent=`Subiendo ${i+1} de ${cola.length}...`;
+      const ctrl=new AbortController();
+      const tmr=setTimeout(()=>ctrl.abort(),45000);
+      let confirmar=false;
+      try{
+        const r=await fetch(CONFIG.URL,{
+          method:'POST',
+          headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body:JSON.stringify(item),
+          signal:ctrl.signal
+        });
+        const txt=await r.text();
+        let j=null;
+        try{j=JSON.parse(txt);}catch(_){}
+        if(j&&j.status==='ok'){await delCola(item.id);subidos++;}
+        else if(j&&j.message){lastErr=j.message;}
+        else{confirmar=true;lastErr='Google Apps Script no devolvió confirmación válida.';}
+      }catch(e){
+        confirmar=true;
+        lastErr=e.name==='AbortError'?'Tiempo de espera agotado por señal lenta.':e.message;
+      }finally{
+        clearTimeout(tmr);
+      }
+      if(confirmar){
+        txtEl.textContent=`Verificando ${i+1} de ${cola.length}...`;
+        await new Promise(res=>setTimeout(res,1500));
+        if(await verificarEnServidor(item.id)){
+          await delCola(item.id);
+          subidos++;
+          lastErr='';
+        }
+      }
+    }
+  }finally{
+    isSyncing=false;
+    if(btn){btn.disabled=false;btn.textContent='Sincronizar';}
+    if(btnClr){btnClr.disabled=false;}
+    await updBanner();
+  }
+  if(manual&&lastErr)alert(`Se subieron ${subidos} de ${cola.length}.\n\nDetalle: ${lastErr}\n\nAntes de reintentar, revisa en Mascota si el reporte ya entró.`);
 }
 function updNet(){
   const el=document.getElementById('net');
-  if(navigator.onLine){el.textContent='● En línea';el.className='badge on';syncCola(false)}
-  else{el.textContent='● Sin señal (Offline)';el.className='badge off'}
+  if(navigator.onLine){el.textContent='● En línea';el.className='badge on';}
+  else{el.textContent='● Sin señal (Offline)';el.className='badge off';}
 }
 window.addEventListener('online',updNet);window.addEventListener('offline',updNet);
 document.getElementById('fecha').addEventListener('change',e=>{
@@ -576,7 +656,7 @@ document.getElementById('analista').addEventListener('input',e=>{state.analista=
       });
     });
   }
-  await initDB();await loadDraft();render();updNet();
+  await initDB();await loadDraft();render();await updBanner();updNet();
 })();
 </script>
 </body>
